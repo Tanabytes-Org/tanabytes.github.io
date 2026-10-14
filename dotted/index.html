@@ -181,26 +181,14 @@
       border-radius: 34px; padding: 7px; background: var(--ink);
       box-shadow: 0 30px 50px -28px rgba(42, 30, 23, 0.55);
     }
-    .phone img { border-radius: 28px; width: 100%; aspect-ratio: 720 / 1469; object-fit: cover; object-position: top; background: var(--surface); }
+    /* Lo sfondo e il raggio coincidono con la cornice, così sui bordi curvi non filtra mai il chiaro della pagina */
+    .phone img { display: block; border-radius: 27px; width: 100%; aspect-ratio: 720 / 1561; object-fit: cover; object-position: top; background: var(--ink); }
     .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(20px, 3vw, 40px); }
     .way { display: flex; flex-direction: column; gap: 22px; }
     .way:nth-child(2) { margin-top: 56px; }
     .way h3 { font-family: var(--display); font-weight: 400; font-size: 1.6rem; line-height: 1.1; }
     .way p { color: var(--ink-2); margin-top: 8px; font-size: 16px; }
 
-    /* storie dei giorni: stampe sparse sul tavolo */
-    .stories { background: var(--band); }
-    .stories-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; }
-    .prints { position: relative; height: clamp(440px, 46vw, 560px); }
-    .print {
-      position: absolute; width: 46%; border-radius: 14px; overflow: hidden;
-      box-shadow: 0 2px 0 rgba(255,255,255,0.6) inset, 0 24px 40px -20px rgba(42, 30, 23, 0.55), 0 2px 6px rgba(42,30,23,0.15);
-      background: var(--surface);
-    }
-    .print img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; }
-    .print--1 { left: 0; top: 6%; transform: rotate(-7deg); }
-    .print--2 { left: 27%; top: 0; transform: rotate(2deg); z-index: 2; }
-    .print--3 { right: 0; top: 10%; transform: rotate(8deg); }
     .ticks { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 28px; }
     .ticks li { display: flex; gap: 14px; align-items: baseline; font-size: 16px; }
     .ticks li::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--terracotta); box-shadow: 0 0 0 4px rgba(192, 74, 38, 0.2); transform: translateY(-1px); }
@@ -221,7 +209,8 @@
     .stamps-phones { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.6vw, 36px); align-items: start; }
     .stamps-phones figure { margin: 0; }
     .stamps-phones figure:nth-child(2) { margin-top: 56px; }
-    .stamps-phones .phone { background: var(--bordeaux-2); box-shadow: 0 0 0 1.5px rgba(214, 150, 82, 0.4), 0 30px 50px -24px rgba(0,0,0,0.6); }
+    .stamps-phones .phone, .stamps-phones .phone img { background: var(--bordeaux-2); }
+    .stamps-phones .phone {  box-shadow: 0 0 0 1.5px rgba(214, 150, 82, 0.4), 0 30px 50px -24px rgba(0,0,0,0.6); }
     .stamps-phones .shot-cap { color: rgba(243, 233, 216, 0.7); }
     .stamp-list { display: flex; flex-wrap: wrap; gap: 10px; }
     .stamp-tag { display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 600; box-shadow: inset 0 0 0 1.5px rgba(240, 177, 63, 0.55); color: var(--mustard); white-space: nowrap; }
@@ -261,7 +250,7 @@
 
     /* ---------- Tablet ---------- */
     @media (max-width: 980px) {
-      .hero-grid, .stories-grid, .world-grid, .stamps-head { grid-template-columns: 1fr; gap: 48px; }
+      .hero-grid, .world-grid, .stamps-head { grid-template-columns: 1fr; gap: 48px; }
       .stamps-head { gap: 28px; }
       .hero-copy { max-width: 640px; }
       .ways { grid-template-columns: repeat(3, 1fr); }
@@ -284,9 +273,6 @@
       .ways::-webkit-scrollbar { display: none; }
       .way { flex: 0 0 74%; scroll-snap-align: center; }
       .way:nth-child(2) { margin-top: 0; }
-      .prints { height: 128vw; }
-      .print { width: 52%; }
-      .print--2 { left: 24%; }
       .duo .phone:last-child { margin-top: 40px; }
       .stamps-head { margin-bottom: 36px; }
       .stamps-phones { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter) 8px; scrollbar-width: none; }
@@ -370,21 +356,21 @@
         </div>
         <div class="ways">
           <article class="way">
-            <div class="phone"><img src="assets/screens/v2-days.webp" data-i18n-attr="alt:alt_days" alt="A trip found in the photos: countries, regions and places, the stamps and the day by day list" width="720" height="1469" loading="lazy"></div>
+            <div class="phone"><img src="assets/screens/v2-days.webp" data-i18n-attr="alt:alt_days" alt="A trip found in the photos: countries, regions and places, the stamps and the day by day list" width="720" height="1561" loading="lazy"></div>
             <div>
               <h3 data-i18n="way1_title">From your photos</h3>
               <p data-i18n="way1_desc">Dotted only looks at where and when your photos were taken. It finds home, your trips and the stops, and a trip in progress picks up new photos on its own.</p>
             </div>
           </article>
           <article class="way">
-            <div class="phone"><img src="assets/screens/v2-trips.webp" data-i18n-attr="alt:alt_trips" alt="My trips: a thumbnail map for every trip" width="720" height="1469" loading="lazy"></div>
+            <div class="phone"><img src="assets/screens/v2-trips.webp" data-i18n-attr="alt:alt_trips" alt="My trips: a thumbnail map for every trip" width="720" height="1561" loading="lazy"></div>
             <div>
               <h3 data-i18n="way2_title">From Google Maps</h3>
               <p data-i18n="way2_desc">Share a list to Dotted. When you update the map, new places come in and removed ones leave, while your own edits stay.</p>
             </div>
           </article>
           <article class="way">
-            <div class="phone"><img src="assets/screens/v2-trip.webp" data-i18n-attr="alt:alt_trip" alt="A trip in Dotted: the map, the dates and the image to share" width="720" height="1469" loading="lazy"></div>
+            <div class="phone"><img src="assets/screens/v2-trip.webp" data-i18n-attr="alt:alt_trip" alt="A trip in Dotted: the map, the dates and the image to share" width="720" height="1561" loading="lazy"></div>
             <div>
               <h3 data-i18n="way3_title">Then make it yours</h3>
               <p data-i18n="way3_desc">Pick the format, the style and the framing. Show countries and regions you visited, place names, UNESCO sites, parks and peaks.</p>
@@ -410,35 +396,13 @@
         </div>
         <div class="duo">
           <figure style="margin:0">
-            <div class="phone"><img src="assets/screens/v2-home.webp" data-i18n-attr="alt:alt_home" alt="Dotted home: the world map with the dots, the passport and my trips" width="720" height="1469" loading="lazy"></div>
+            <div class="phone"><img src="assets/screens/v2-home.webp" data-i18n-attr="alt:alt_home" alt="Dotted home: the world map with the dots, the passport and my trips" width="720" height="1561" loading="lazy"></div>
             <figcaption class="shot-cap" data-i18n="cap_home">The home</figcaption>
           </figure>
           <figure style="margin:0">
-            <div class="phone"><img src="assets/screens/v2-stamps.webp" data-i18n-attr="alt:alt_stamps2" alt="Passport stamps for 2026: Malaysia, Chichén Itzá, 10 countries, Petra, Colosseum" width="720" height="1469" loading="lazy"></div>
+            <div class="phone"><img src="assets/screens/v2-stamps.webp" data-i18n-attr="alt:alt_stamps2" alt="Passport stamps: countries, continents, the seven wonders" width="720" height="1561" loading="lazy"></div>
             <figcaption class="shot-cap" data-i18n="cap_stamps2">Stamps to collect</figcaption>
           </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== Storie dei giorni ===== -->
-    <section class="section stories" aria-labelledby="stories-title">
-      <div class="wrap stories-grid">
-        <div class="prints" aria-hidden="true">
-          <figure class="print print--1" style="margin:0"><img src="assets/shots/day2-en.webp" alt="" width="720" height="1280" loading="lazy"></figure>
-          <figure class="print print--2" style="margin:0"><img src="assets/shots/day3-photo-en.webp" alt="" width="720" height="1280" loading="lazy"></figure>
-          <figure class="print print--3" style="margin:0"><img src="assets/shots/day3-it.webp" alt="" width="720" height="1280" loading="lazy"></figure>
-        </div>
-        <div>
-          <div class="section-head" style="margin-bottom: 0">
-            <h2 class="h2" id="stories-title" data-i18n="stories_title">A story for every day of the trip.</h2>
-            <p class="lead" data-i18n="stories_lead">Each day gets its own 9:16 story, ready for Instagram: the places of the day, the times, and one of your photos as a polaroid.</p>
-          </div>
-          <ul class="ticks">
-            <li data-i18n="tick1">Times are local, wherever you are.</li>
-            <li data-i18n="tick2">Pick the photo from the ones of that day.</li>
-            <li data-i18n="tick3">Rename the day, then share it in a tap.</li>
-          </ul>
         </div>
       </div>
     </section>
@@ -465,15 +429,15 @@
         </div>
         <div class="stamps-phones">
           <figure>
-            <div class="phone"><img src="assets/screens/v2-passport.webp" data-i18n-attr="alt:alt_passport" alt="My passport: the cover with the map, countries, continents, regions and stamps, and the next stamp" width="720" height="1469" loading="lazy"></div>
+            <div class="phone"><img src="assets/screens/v2-passport.webp" data-i18n-attr="alt:alt_passport" alt="My passport: the cover with the map, countries, continents, regions and stamps, and the next stamp" width="720" height="1561" loading="lazy"></div>
             <figcaption class="shot-cap" data-i18n="cap_passport">The cover and your next stamp</figcaption>
           </figure>
           <figure>
-            <div class="phone"><img src="assets/screens/v2-stamps-2.webp" data-i18n-attr="alt:alt_stamps" alt="Stamps earned: countries, UNESCO sites, Dead Sea, national parks" width="720" height="1469" loading="lazy"></div>
-            <figcaption class="shot-cap" data-i18n="cap_stamps">One stamp for every country, and many more</figcaption>
+            <div class="phone"><img src="assets/screens/v2-custom.webp" data-i18n-attr="alt:alt_custom" alt="Customize the passport: name, cover and map colors" width="720" height="1561" loading="lazy"></div>
+            <figcaption class="shot-cap" data-i18n="cap_custom">Your name, your cover, your colors</figcaption>
           </figure>
           <figure>
-            <div class="phone"><img src="assets/screens/v2-countries.webp" data-i18n-attr="alt:alt_countries" alt="Countries: the continents and, for every country, places, since when and regions visited" width="720" height="1469" loading="lazy"></div>
+            <div class="phone"><img src="assets/screens/v2-countries.webp" data-i18n-attr="alt:alt_countries" alt="Countries: the continents and, for every country, places, since when and regions visited" width="720" height="1561" loading="lazy"></div>
             <figcaption class="shot-cap" data-i18n="cap_countries">Every country, region by region</figcaption>
           </figure>
         </div>
@@ -489,8 +453,8 @@
         </div>
         <div class="formats-grid">
           <figure class="fig shot--wide" style="margin:0">
-            <div class="shot"><img src="assets/shots/landscape-senape.webp" alt="" width="1400" height="700" loading="lazy" data-i18n-attr="alt:alt_landscape"></div>
-            <figcaption class="caption" data-i18n="cap_landscape">Landscape, mustard</figcaption>
+            <div class="shot"><img src="assets/shots/landscape-lavanda.webp" alt="" width="1400" height="700" loading="lazy" data-i18n-attr="alt:alt_landscape"></div>
+            <figcaption class="caption" data-i18n="cap_landscape">Landscape, lavender</figcaption>
           </figure>
           <figure class="fig shot--tall" style="margin:0">
             <div class="shot"><img src="assets/shots/story.webp" alt="" width="720" height="1280" loading="lazy" data-i18n-attr="alt:alt_story"></div>
@@ -577,22 +541,17 @@
         wtick1: 'Every trip counts its countries, regions and places.',
         wtick2: 'The stamps it earned you, and the ones it brought closer.',
         wtick3: 'Day by day: the places of each day, each with its own story.',
-        cap_home: 'The home', cap_days: 'A trip, day by day', cap_stamps2: 'Stamps to collect', alt_stamps2: 'Passport stamps for 2026: Malaysia, Chichén Itzá, 10 countries, Petra, Colosseum',
+        cap_home: 'The home', cap_days: 'A trip, day by day', cap_stamps2: 'Stamps to collect', alt_stamps2: 'Passport stamps: countries, continents, the seven wonders',
         alt_home: 'Dotted home: the world map with the dots, the passport and my trips', alt_days: 'A trip: countries, regions and places, the stamps from this trip and the day by day list',
-        cap_passport: 'The cover and your next stamp', cap_stamps: 'One stamp for every country, and many more', cap_countries: 'Every country, region by region',
-        alt_passport: 'My passport: the cover with the map, countries, continents, regions and stamps, and the next stamp', alt_stamps: 'Stamps earned: countries, UNESCO sites, Dead Sea, national parks', alt_countries: 'Countries: the continents and, for every country, places, since when and regions visited',
-        stories_title: 'A story for every day of the trip.',
-        stories_lead: 'Each day gets its own 9:16 story: the places of the day, the times, and one of your photos as a polaroid.',
-        tick1: 'Times are local, wherever you are.',
-        tick2: 'Pick the photo from the ones of that day.',
-        tick3: 'Rename the day, then share it in a tap.',
+        cap_passport: 'The cover and your next stamp', cap_custom: 'Your name, your cover, your colors', cap_countries: 'Every country, region by region',
+        alt_passport: 'My passport: the cover with the map, countries, continents, regions and stamps, and the next stamp', alt_custom: 'Customize the passport: name, cover and map colors', alt_countries: 'Countries: the continents and, for every country, places, since when and regions visited',
         stamps_title: "Every place you've been, in one passport.",
         stamps_lead: "It fills up from your trips, your Google Maps lists and the places you add by hand. Collect stamps for countries, continents, capitals, UNESCO sites and the wonders of the world, see how close the next one is, and how many regions of each country you've seen.",
         st1: 'Chichén Itzá', st2: '15 UNESCO sites', st3: 'Both hemispheres', st4: 'Dead Sea', st5: '5 US national parks', st6: 'Half of Sri Lanka', st7: '3 capitals', st8: 'Two weeks away',
         formats_title: 'Story, sticker, poster.',
         formats_lead: 'The same map in every shape you need, in four colorways: paper, mustard, lavender and forest.',
-        cap_landscape: 'Landscape, mustard', cap_story: 'Story 9:16, paper', cap_square: 'Square, forest', cap_sticker: 'Sticker, transparent',
-        alt_landscape: 'Landscape world map in mustard', alt_story: 'Story with the world map and visited countries', alt_square: 'Square map in forest green', alt_sticker: 'Transparent map sticker',
+        cap_landscape: 'Landscape, lavender', cap_story: 'Story 9:16, paper', cap_square: 'Square, forest', cap_sticker: 'Sticker, transparent',
+        alt_landscape: 'Landscape world map in lavender', alt_story: 'Story with the world map and visited countries', alt_square: 'Square map in forest green', alt_sticker: 'Transparent map sticker',
         private_title: 'Your photos stay on your phone.',
         private_desc: "Dotted reads only where and when they were taken. Nothing is uploaded, and there's no account to create.",
         closing_title: 'Where have you been?',
@@ -625,22 +584,17 @@
         wtick1: 'Ogni viaggio conta i suoi paesi, le regioni e i posti.',
         wtick2: 'I timbri che ti ha fatto prendere, e quelli che ha avvicinato.',
         wtick3: 'Giorno per giorno: i posti di ogni giorno, ognuno con la sua storia.',
-        cap_home: 'La home', cap_days: 'Un viaggio, giorno per giorno', cap_stamps2: 'Timbri da collezionare', alt_stamps2: 'Timbri del passaporto del 2026: Malesia, Chichén Itzá, 10 paesi, Petra, Colosseo',
+        cap_home: 'La home', cap_days: 'Un viaggio, giorno per giorno', cap_stamps2: 'Timbri da collezionare', alt_stamps2: 'Timbri del passaporto: paesi, continenti, le sette meraviglie',
         alt_home: 'La home di Dotted: la mappa del mondo con i puntini, il passaporto e i miei viaggi', alt_days: 'Un viaggio: paesi, regioni e posti, i timbri del viaggio e il giorno per giorno',
-        cap_passport: 'La copertina e il prossimo timbro', cap_stamps: 'Un timbro per ogni paese, e molti altri', cap_countries: 'Ogni paese, regione per regione',
-        alt_passport: 'Il mio passaporto: la copertina con la mappa, paesi, continenti, regioni e timbri, e il prossimo timbro', alt_stamps: 'Timbri presi: paesi, siti UNESCO, Mar Morto, parchi nazionali', alt_countries: 'Paesi: i continenti e, per ogni paese, i posti, da quando e le regioni visitate',
-        stories_title: 'Una storia per ogni giorno del viaggio.',
-        stories_lead: 'Ogni giorno ha la sua storia 9:16: i posti del giorno, le ore e una delle tue foto come polaroid.',
-        tick1: 'Le ore sono quelle del posto, ovunque tu sia.',
-        tick2: 'Scegli la foto tra quelle di quel giorno.',
-        tick3: 'Cambia il titolo e condividila con un tocco.',
+        cap_passport: 'La copertina e il prossimo timbro', cap_custom: 'Il tuo nome, la tua copertina, i tuoi colori', cap_countries: 'Ogni paese, regione per regione',
+        alt_passport: 'Il mio passaporto: la copertina con la mappa, paesi, continenti, regioni e timbri, e il prossimo timbro', alt_custom: 'Personalizza il passaporto: nome, copertina e colori della mappa', alt_countries: 'Paesi: i continenti e, per ogni paese, i posti, da quando e le regioni visitate',
         stamps_title: 'Tutti i posti in cui sei stato, in un passaporto.',
         stamps_lead: 'Si riempie dai tuoi viaggi, dalle liste di Google Maps e dai posti aggiunti a mano. Colleziona timbri per paesi, continenti, capitali, siti UNESCO e meraviglie del mondo, guarda quanto manca al prossimo e quante regioni hai visto di ogni paese.',
         st1: 'Chichén Itzá', st2: '15 siti UNESCO', st3: 'Due emisferi', st4: 'Mar Morto', st5: '5 parchi nazionali USA', st6: 'Metà di Sri Lanka', st7: '3 capitali', st8: 'Due settimane in viaggio',
         formats_title: 'Storia, sticker, poster.',
         formats_lead: 'La stessa mappa in tutte le forme che ti servono, in quattro colori: carta, senape, lavanda e bosco.',
-        cap_landscape: 'Orizzontale, senape', cap_story: 'Storia 9:16, carta', cap_square: 'Quadrato, bosco', cap_sticker: 'Sticker, trasparente',
-        alt_landscape: 'Mappa del mondo orizzontale color senape', alt_story: 'Storia con la mappa del mondo e i paesi visitati', alt_square: 'Mappa quadrata verde bosco', alt_sticker: 'Sticker trasparente della mappa',
+        cap_landscape: 'Orizzontale, lavanda', cap_story: 'Storia 9:16, carta', cap_square: 'Quadrato, bosco', cap_sticker: 'Sticker, trasparente',
+        alt_landscape: 'Mappa del mondo orizzontale color lavanda', alt_story: 'Storia con la mappa del mondo e i paesi visitati', alt_square: 'Mappa quadrata verde bosco', alt_sticker: 'Sticker trasparente della mappa',
         private_title: 'Le tue foto restano sul telefono.',
         private_desc: 'Dotted legge solo dove e quando sono state scattate. Non viene caricato niente e non serve creare un account.',
         closing_title: 'Dove sei stato?',

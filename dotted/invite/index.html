@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Un invito per ritrovare i vostri viaggi insieme su Dotted.">
+  <meta property="og:title" content="Un invito su Dotted">
+  <meta property="og:description" content="I ricordi sono più belli insieme. Apri l’invito e scegli se partecipare.">
+  <title>Un invito su Dotted</title>
+  <style>
+    @font-face{font-family:Caprasimo;src:url(./Caprasimo-Regular.ttf) format('truetype');font-display:swap}
+    :root{--paper:#f3e9d8;--surface:#fbf6ec;--ink:#2a1e17;--muted:#6e5e52;--forest:#1f3527;--clay:#a83e1e}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif;min-height:100svh;padding:32px 20px;display:grid;place-items:center}
+    main{width:min(100%,440px)}.brand{font:24px Caprasimo,Georgia,serif;letter-spacing:-.5px;margin:0 0 28px}.brand::before{content:'';display:inline-block;width:12px;height:12px;background:var(--clay);border-radius:50%;margin-right:10px;box-shadow:0 0 0 5px #a83e1e18}
+    article{padding:32px 28px;background:var(--surface);border-radius:32px;border:1px solid #2a1e1714;box-shadow:0 16px 40px -26px #2a1e1766}
+    .people{display:flex;align-items:center;height:86px;margin-bottom:20px}.person{display:grid;place-items:center;width:72px;height:72px;background:var(--forest);border:4px solid var(--surface);border-radius:50%;transform:rotate(-8deg)}.person+span{margin-left:-12px;background:var(--clay);transform:translateY(-8px) rotate(8deg)}.person svg{width:34px;height:34px;color:var(--surface)}
+    h1{font:clamp(28px,7vw,36px)/1.12 Caprasimo,Georgia,serif;letter-spacing:-.6px;margin:0 0 18px;color:var(--forest)}p{margin:0 0 20px;color:var(--muted)}
+    a.primary,button{font:600 16px/1.4 system-ui,sans-serif;min-height:52px;border-radius:999px;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center;padding:14px 20px;width:100%;text-decoration:none}
+    a.primary{background:var(--forest);color:var(--surface);border:0}button{border:1px solid #2a1e1733;background:transparent;color:var(--ink);margin-top:12px}a:focus-visible,button:focus-visible{outline:3px solid var(--clay);outline-offset:4px}a:hover,button:hover{filter:brightness(.95)}
+    .code-label{font-size:12px;letter-spacing:1.3px;text-transform:uppercase;margin:28px 0 8px}code{display:block;font:600 clamp(13px,3.5vw,19px)/1.5 ui-monospace,monospace;overflow-wrap:anywhere;color:var(--forest);user-select:all}
+    .hint{font-size:14px;margin:22px 0 0}.footer{font-size:13px;text-align:center;margin:24px 0;color:var(--muted)}.footer a{color:inherit}.invalid{color:var(--clay)}[hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">dotted</p>
+    <article>
+      <div class="people" aria-hidden="true">
+        <span class="person"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg></span>
+        <span class="person"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="7" r="3.5"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg></span>
+      </div>
+      <h1 id="title">I ricordi sono più belli insieme.</h1>
+      <p id="intro">Hai ricevuto un invito su Dotted. Aprilo nell’app per scoprire chi ti invita e scegliere se partecipare.</p>
+      <div id="valid" hidden>
+        <a class="primary" id="open" href="#">Apri Dotted</a>
+        <button type="button" id="copy">Copia il link d’invito</button>
+        <p class="code-label" id="codeLabel">Il tuo invito</p>
+        <code id="code"></code>
+        <p class="hint" id="hint">Non hai ancora Dotted? Conserva questo link. Dopo aver installato l’app, vai in Impostazioni → Amici e incollalo in Codice invito. Nessuna partecipazione viene confermata da questa pagina.</p>
+      </div>
+      <p id="invalid" class="invalid" hidden>Il link è incompleto. Chiedi a chi ti invita di condividerlo di nuovo.</p>
+    </article>
+    <p class="footer"><a href="/dotted/privacy" id="privacy">Privacy</a></p>
+    <p role="status" id="status" class="footer" aria-live="polite"></p>
+  </main>
+  <script>
+    // No analytics, API calls or third-party scripts. A preview bot sees only
+    // generic copy; it cannot accept, consume or learn private trip details.
+    const english=!navigator.language.toLowerCase().startsWith('it');
+    if(english){document.documentElement.lang='en';document.title='An invitation on Dotted';
+      for(const [id,value] of Object.entries({title:'Memories are better together.',intro:'You received an invitation on Dotted. Open it in the app to see who invited you and choose whether to join.',open:'Open Dotted',copy:'Copy invitation link',codeLabel:'Your invitation',hint:'New to Dotted? Keep this link. After installing the app, go to Settings → Friends and paste it into Invitation code. This page never confirms joining.',invalid:'This link is incomplete. Ask the person who invited you to share it again.'}))document.getElementById(id).textContent=value;
+    }
+    const raw=new URLSearchParams(location.hash.slice(1)).get('code')||new URLSearchParams(location.search).get('code')||'';
+    const token=raw.replaceAll('-','').toUpperCase();
+    const valid=/^(?:[0-9A-F]{12}|[0-9A-F]{32})$/.test(token);
+    document.getElementById(valid?'valid':'invalid').hidden=false;
+    if(valid){document.getElementById('open').href='dotted://invite?code='+encodeURIComponent(token);
+      document.getElementById('code').textContent=token.match(/.{1,4}/g).join('-');
+      document.getElementById('copy').addEventListener('click',async()=>{
+        try{await navigator.clipboard.writeText(location.origin+location.pathname+'#code='+token);document.getElementById('status').textContent=english?'Invitation link copied.':'Link d’invito copiato.';}
+        catch{document.getElementById('status').textContent=english?'Select and copy the invitation shown above.':'Seleziona e copia il codice qui sopra.';}
+      });
+    }
+  </script>
+</body>
+</html>

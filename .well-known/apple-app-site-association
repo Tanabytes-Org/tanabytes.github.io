@@ -1,0 +1,17 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "Z47K2GJ875.com.tanabytes.dotted"
+        ],
+        "components": [
+          {
+            "/": "/dotted/invite",
+            "comment": "Dotted friendship and trip invitations"
+          }
+        ]
+      }
+    ]
+  }
+}

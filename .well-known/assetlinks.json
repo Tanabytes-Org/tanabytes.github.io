@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.tanabytes.dotted",
+      "sha256_cert_fingerprints": [
+        "B7:05:35:BA:45:F5:0C:10:33:9D:D1:5D:A6:E0:C5:FE:86:C4:59:A0:DD:B3:D1:8F:B5:2B:FE:07:A7:9F:05:C3"
+      ]
+    }
+  }
+]

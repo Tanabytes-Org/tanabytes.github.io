@@ -1,5 +1,16 @@
 # tanabytes.github.io
 
+## Skill condivise dalla knowledge base
+
+Le skill per i progetti si leggono dall'unica raccolta di `tanabytes-wiki`, normalmente `../tanabytes-wiki/skills/`: [catalogo condiviso](https://github.com/tanabytes/tanabytes-wiki/blob/main/skills/README.md).
+
+- [Apple Design](https://github.com/tanabytes/tanabytes-wiki/blob/main/skills/apple-design/SKILL.md): review HIG, accessibilità e principi adattati alla piattaforma reale; leggere i riferimenti prima di citarli. È un progetto indipendente da Apple.
+- [UI UX Pro Max](https://github.com/tanabytes/tanabytes-wiki/blob/main/skills/ui-ux-pro-max/SKILL.md): ricerca di pattern e indicazioni per lo stack. Usare il percorso assoluto effettivo di `skills/ui-ux-pro-max/scripts/search.py` nel clone della knowledge base; per Flutter selezionare `--stack flutter`.
+- [UX Flow Craft](https://github.com/tanabytes/tanabytes-wiki/blob/main/skills/ux-flow-craft/SKILL.md) e [Design System Craft](https://github.com/tanabytes/tanabytes-wiki/blob/main/skills/design-system-craft/SKILL.md): compiti, flussi, identità, preset e contratti visivi, mantenendo le scelte del prodotto.
+- [Find Skills di Vercel](https://github.com/tanabytes/tanabytes-wiki/blob/main/skills/find-skills/SKILL.md): ricerca e valutazione di skill per capacità mancanti. Nuove skill condivise vanno installate nella raccolta centrale nel perimetro autorizzato dalla sessione.
+
+Le copie locali in `.agents/skills/`, `.claude/skills/` e `.codex/skills/` sono state rimosse o non sono presenti: non ricrearle e non assumere che i vecchi comandi `/nome-skill` siano disponibili in locale. Prima del lavoro UI leggere Apple Design e UI UX Pro Max quando pertinenti, insieme alle skill Craft e ai contratti richiesti dal progetto. Questa centralizzazione non modifica le skill globali dell'utente né autorizza installazioni aggiuntive o cambiamenti al prodotto.
+
 ## Knowledge base condivisa
 
 La knowledge base è [tanabytes/tanabytes-wiki](https://github.com/tanabytes/tanabytes-wiki), normalmente nel clone fratello `../tanabytes-wiki/`. Questo progetto è documentato in `wiki/sviluppo/tanabytes.github.io/` al suo interno.

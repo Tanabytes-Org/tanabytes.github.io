@@ -1,5 +1,7 @@
 # Tanabytes Studio 🚀
 
+La documentazione di progetto mantenuta è nella [knowledge base Tanabytes — tanabytes.github.io](https://github.com/tanabytes/tanabytes-wiki/blob/main/wiki/sviluppo/tanabytes.github.io/index.md). Prima e dopo lo sviluppo seguire il ciclo descritto in [CLAUDE.md](CLAUDE.md).
+
 Welcome to the official home of **Tanabytes**, a boutique creative digital studio focused on crafting beautiful, high-performance web and mobile applications.
 
 At Tanabytes, we believe that software should not only work flawlessly but also be a joy to look at and interact with. Our approach combines state-of-the-art technologies with premium visual aesthetics to deliver next-gen digital experiences.

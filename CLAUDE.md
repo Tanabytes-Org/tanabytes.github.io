@@ -1,5 +1,11 @@
 # tanabytes.github.io
 
+## Documentazione solo nella wiki
+
+Non salvare documenti di progetto in questo repository: ricerche, specifiche, piani, contratti testuali, decisioni, roadmap e resoconti vanno nella [wiki Tanabytes](https://github.com/tanabytes/tanabytes-wiki), sotto `wiki/sviluppo/tanabytes.github.io/` o nella sezione trasversale pertinente. Vale anche per documenti nascosti, `.implementations/` e Markdown nella radice: non creare raccolte `docs/` o wiki parallele. Gli originali da importare seguono archiviazione e integrazione del `METODO.md` della wiki.
+
+Restano accanto al codice soltanto le istruzioni di ingresso (`AGENTS.md`, `CLAUDE.md`), un README operativo essenziale, le guide strettamente necessarie alla toolchain e gli input effettivamente letti da codice/script (schemi, token, configurazioni). Queste eccezioni non sono una sede alternativa per la documentazione di progetto. Segreti, dati personali e percorsi personali non vanno nella wiki versionata.
+
 ## Skill condivise dalla knowledge base
 
 Le skill per i progetti si leggono dall'unica raccolta di `tanabytes-wiki`, normalmente `../tanabytes-wiki/skills/`: [catalogo condiviso](https://github.com/tanabytes/tanabytes-wiki/blob/main/skills/README.md).

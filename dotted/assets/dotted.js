@@ -29,10 +29,13 @@
     new IntersectionObserver(function (es) { es.forEach(function (e) { cb(e.isIntersecting, e); }); }, opts || { threshold: 0.01 }).observe(el);
   }
 
+  var idle = window.requestIdleCallback ? function (f) { requestIdleCallback(f, { timeout: 600 }); } : function (f) { setTimeout(f, 60); };
+
   var C = {
-    paper: '#FAF7F2', cream: '#F3E9D8', ink: '#2A1E17', ink2: '#6E5E52', ring: '#FFF8EE',
-    terracotta: '#C04A26', lavender: '#5257B0', teal: '#245560', sea: '#B3CFCA', land: '#F4EAD7',
-    border: 'rgba(110, 94, 82, 0.42)', visited: '#F0C0AA'
+    paper: '#FAF7F2', cream: '#F3E9D8', ink: '#2A1E17', ink2: '#6E5E52', ring: '#FBF6EC',
+    terracotta: '#C04A26', lavender: '#5257B0', teal: '#245560',
+    /* le mappe disegnate dall'app fuori da Mapbox (appMapPalette): i confini sono fessure del mare */
+    sea: '#94BBB4', land: '#FAF4E8', border: '#94BBB4', visited: '#E8A971'
   };
   var INKS = ['#C04A26', '#2F6B47', '#4F53B5', '#A8700F', '#8C3B5E', '#1F6A7A'];
 
@@ -64,9 +67,10 @@
     var bb = [180, 90, -180, -90];
     var polys = c.p.map(function (poly) {
       return poly.map(function (r) {
-        var a = new Float32Array(r.length);
+        var a = new Float32Array(r.length), ax = 0, ay = 0;
         for (var i = 0; i < r.length; i += 2) {
-          var x = r[i] / 100, y = r[i + 1] / 100; a[i] = x; a[i + 1] = y;
+          ax += r[i]; ay += r[i + 1];
+          var x = ax / 100, y = ay / 100; a[i] = x; a[i + 1] = y;
           if (x < bb[0]) bb[0] = x; if (y < bb[1]) bb[1] = y; if (x > bb[2]) bb[2] = x; if (y > bb[3]) bb[3] = y;
         }
         return a;
@@ -160,10 +164,9 @@
     if (s <= 0.01) return;
     ctx.save();
     ctx.globalAlpha = alpha == null ? 1 : alpha;
-    ctx.shadowColor = 'rgba(42,30,23,0.28)'; ctx.shadowBlur = r * 0.8; ctx.shadowOffsetY = r * 0.18;
+    // DotStyle: bordo di carta pari a circa il 45% del raggio del pieno
     ctx.beginPath(); ctx.arc(x, y, r * s, 0, TAU); ctx.fillStyle = C.ring; ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.beginPath(); ctx.arc(x, y, r * s * 0.7, 0, TAU); ctx.fillStyle = fill; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r * s * 0.69, 0, TAU); ctx.fillStyle = fill; ctx.fill();
     ctx.restore();
   }
   function sizeCanvas(cv) {
@@ -186,40 +189,54 @@
 
   /* =================================================================== il globo */
   var VS = 'attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}';
+  /* Il globo di Mapbox nello stile Dotted Light: niente luce, solo la nebbia sull'orizzonte
+     (fog: color = terra di carta, high-color = carta, horizon-blend 0.08) e l'alone che sfuma
+     nello spazio sabbia (space-color #C9B493, map_style.dart). */
   var FS = [
-    'precision highp float;',
-    'varying vec2 v;uniform sampler2D tex;uniform float lam,tilt,px,S;uniform vec3 rim;uniform float shadeK;',
+    'precision mediump float;',
+    'varying vec2 v;uniform sampler2D tex;uniform float lam,tilt,px,S;uniform vec3 fog,glow;uniform float glowK;',
     'void main(){',
     ' vec2 q=v/S; float d=length(q);',
-    ' float edge=1.-smoothstep(1.-px*1.6/S,1.,d);',
-    ' if(edge<=0.) discard;',
+    ' if(d>1.){',
+    '  float g=exp(-(d-1.)*14.)*glowK*(1.-smoothstep(1.,1./S*.995,d));',
+    '  if(g<.004) discard;',
+    '  gl_FragColor=vec4(glow*g,g); return;',
+    ' }',
+    ' float edge=1.-smoothstep(1.-px*1.4/S,1.,d);',
     ' float z=sqrt(max(0.,1.-d*d));',
-    ' vec3 V=vec3(q.x,q.y,z);',
     ' float ct=cos(tilt),st=sin(tilt);',
-    ' vec3 A=vec3(V.x,V.y*ct+V.z*st,-V.y*st+V.z*ct);',
+    ' vec3 A=vec3(q.x,q.y*ct+z*st,-q.y*st+z*ct);',
     ' float cl=cos(lam),sl=sin(lam);',
     ' vec3 P=vec3(A.x*cl+A.z*sl,A.y,-A.x*sl+A.z*cl);',
     ' float lon=atan(P.x,P.z); float lat=asin(clamp(P.y,-1.,1.));',
     ' vec3 c=texture2D(tex,vec2(lon/6.2831853+.5,.5-lat/3.1415927)).rgb;',
-    ' vec3 Ld=normalize(vec3(-.45,.55,.8));',
-    ' float df=max(dot(V,Ld),0.);',
-    ' c*=mix(1.,.84+.22*df,shadeK);',
-    ' c*=mix(1.-.16*shadeK,1.,smoothstep(0.,.55,z));',
-    ' c+=rim*pow(1.-z,2.6)*.22;',
-    ' gl_FragColor=vec4(c*edge,edge);',
+    ' float h=1.-z;',
+    ' c=mix(c,fog,smoothstep(.55,1.,h)*.78);',
+    ' vec3 o=mix(glow*glowK,c,edge);',
+    ' float a=mix(glowK,1.,edge);',
+    ' gl_FragColor=vec4(o,a);',
     '}'
   ].join('\n');
 
+  function rgb(hex) { var n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+  /* light = Dotted Light (dotted_light.json + mapPalette); forest = il tema Foresta (palette.dart) */
   var GLOBE_PAL = {
-    paper: { sea: '#B3CFCA', grat: 'rgba(47,95,90,0.16)', land: '#F4EAD7', border: 'rgba(110,94,82,0.5)', visited: '#F0BDA6', rim: [1, 0.97, 0.92], shade: 1 },
-    forest: { sea: '#183022', grat: 'rgba(220,187,120,0.10)', land: '#2B4636', border: 'rgba(220,187,120,0.28)', visited: '#E9A93A', rim: [0.86, 0.73, 0.47], shade: 1 }
+    light: { sea: '#B3CFCA', land: '#F1E5CF', border: 'rgba(140,122,104,0.75)', visited: '#E8A971', edge: '#C98A5E', fog: '#FBF6EC', glow: '#F3E9D8', glowK: 0.9, label: '#2F5F5A' },
+    forest: { sea: '#172A1F', land: '#34523E', border: 'rgba(243,233,216,0.22)', visited: '#F0B13F', edge: '#C98A2E', fog: '#3E5E48', glow: '#F3E9D8', glowK: 0.35, label: 'rgba(243,233,216,.55)' }
   };
+  /* i nomi dei mari: sul globo intero l'app mostra solo questi (water-label, Open Sans Italic) */
+  var OCEANS = [
+    [-38, 28, 'Oceano Atlantico', 'Atlantic Ocean'], [-30, -22, 'Oceano Atlantico', 'Atlantic Ocean'],
+    [-150, 18, 'Oceano Pacifico', 'Pacific Ocean'], [-120, -25, 'Oceano Pacifico', 'Pacific Ocean'], [165, 12, 'Oceano Pacifico', 'Pacific Ocean'],
+    [78, -22, 'Oceano Indiano', 'Indian Ocean'], [17.5, 35.2, 'Mar Mediterraneo', 'Mediterranean Sea'],
+    [0, -62, 'Oceano Antartico', 'Southern Ocean'], [-10, 80, 'Mar Glaciale Artico', 'Arctic Ocean']
+  ];
 
   function Globe(host, o) {
     var self = this;
-    this.o = Object.assign({ tex: window.innerWidth < 900 ? 2048 : 4096, lam: 10, tilt: 28, auto: 0.05, interactive: true, pal: 'paper', dotR: 6.5, S: 0.94 }, o || {});
+    this.o = Object.assign({ tex: window.innerWidth < 900 ? 2048 : 4096, lam: 10, tilt: 28, auto: 0.05, interactive: true, pal: 'light', dotR: 5.5, S: 0.9, labels: true }, o || {});
     this.host = host;
-    this.pal = GLOBE_PAL[this.o.pal];
+    this.pal = GLOBE_PAL[this.o.pal] || GLOBE_PAL.light;
     this.lam = this.o.lam * D2R; this.tilt = this.o.tilt * D2R;
     this.vl = 0; this.vt = 0; this.idleAt = 0; this.fly = null; this.zoom = 1;
     this.dots = []; this.visited = new Set(); this.hover = null;
@@ -229,12 +246,16 @@
     this.texCv = document.createElement('canvas');
     this.texCv.width = this.o.tex; this.texCv.height = this.o.tex / 2;
     this.ok = this.initGL();
-    this.drawTexture();
+    this.texReady = false;
     this.resize();
     if ('ResizeObserver' in window) new ResizeObserver(function () { self.resize(); }).observe(host);
     else window.addEventListener('resize', function () { self.resize(); });
     this.running = false; this.last = 0;
-    onVisible(host, function (v) { self.visible = v; if (v) self.start(); }, { rootMargin: '100px' });
+    onVisible(host, function (v) {
+      self.visible = v;
+      if (v && !self.texReady) { self.texReady = true; idle(function () { self.drawTexture(); host.classList.add('is-ready'); self.start(); }); return; }
+      if (v && self.texReady) self.start();
+    }, { rootMargin: '200px' });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && self.visible) self.start(); });
     if (this.o.interactive) this.bindPointer();
   }
@@ -251,10 +272,11 @@
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
     var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     this.u = {}; var u = this.u;
-    ['lam', 'tilt', 'px', 'S', 'rim', 'shadeK', 'tex'].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
+    ['lam', 'tilt', 'px', 'S', 'fog', 'glow', 'glowK', 'tex'].forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
     this.texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -262,39 +284,53 @@
     this.gl = gl;
     return true;
   };
-  Globe.prototype.drawTexture = function () {
-    var cv = this.texCv, w = cv.width, h = cv.height, ctx = cv.getContext('2d'), pal = this.pal, vis = this.visited;
-    var sx = w / 360, sy = h / 180;
-    ctx.fillStyle = pal.sea; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = pal.grat; ctx.lineWidth = w / 2048; ctx.beginPath();
-    for (var gx = -180; gx <= 180; gx += 15) { ctx.moveTo((gx + 180) * sx, 0); ctx.lineTo((gx + 180) * sx, h); }
-    for (var gy = -75; gy <= 75; gy += 15) { ctx.moveTo(0, (90 - gy) * sy); ctx.lineTo(w, (90 - gy) * sy); }
-    ctx.stroke();
-    ctx.lineJoin = 'round';
-    var lw = w / 2600;
-    for (var i = 0; i < WORLD.length; i++) {
-      var c = WORLD[i];
-      ctx.beginPath();
-      for (var p = 0; p < c.polys.length; p++) for (var r = 0; r < c.polys[p].length; r++) {
-        var ring = c.polys[p][r];
-        ctx.moveTo((ring[0] + 180) * sx, (90 - ring[1]) * sy);
-        for (var q = 2; q < ring.length; q += 2) ctx.lineTo((ring[q] + 180) * sx, (90 - ring[q + 1]) * sy);
-        ctx.closePath();
-      }
-      ctx.fillStyle = vis.has(c.code) ? pal.visited : pal.land; ctx.fill('evenodd');
-      ctx.strokeStyle = pal.border; ctx.lineWidth = lw; ctx.stroke();
+  Globe.prototype.path = function (ctx, c) {
+    var cv = this.texCv, sx = cv.width / 360, sy = cv.height / 180;
+    ctx.beginPath();
+    for (var p = 0; p < c.polys.length; p++) for (var r = 0; r < c.polys[p].length; r++) {
+      var ring = c.polys[p][r];
+      ctx.moveTo((ring[0] + 180) * sx, (90 - ring[1]) * sy);
+      for (var q = 2; q < ring.length; q += 2) ctx.lineTo((ring[q] + 180) * sx, (90 - ring[q + 1]) * sy);
+      ctx.closePath();
     }
+  };
+  Globe.prototype.paintCountry = function (ctx, c, on) {
+    var pal = this.pal, lw = this.texCv.width / 2900;
+    this.path(ctx, c);
+    ctx.fillStyle = on ? pal.visited : pal.land; ctx.fill('evenodd');
+    ctx.strokeStyle = on ? pal.edge : pal.border; ctx.lineWidth = on ? lw * 1.6 : lw; ctx.stroke();
+  };
+  Globe.prototype.upload = function () {
     if (this.ok) {
       var gl = this.gl;
       gl.bindTexture(gl.TEXTURE_2D, this.texture);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.texCv);
     }
     this.dirty = true;
   };
+  Globe.prototype.drawTexture = function () {
+    var cv = this.texCv, ctx = cv.getContext('2d'), vis = this.visited;
+    ctx.fillStyle = this.pal.sea; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.lineJoin = 'round';
+    for (var i = 0; i < WORLD.length; i++) this.paintCountry(ctx, WORLD[i], vis.has(WORLD[i].code));
+    this.painted = new Set(vis);
+    this.upload();
+  };
   Globe.prototype.setVisited = function (set) {
     var self = this; this.visited = new Set(set);
-    clearTimeout(this.texT); this.texT = setTimeout(function () { self.drawTexture(); }, 30);
+    if (!this.texReady || !this.painted) return;
+    clearTimeout(this.texT);
+    this.texT = setTimeout(function () {
+      var removed = false;
+      self.painted.forEach(function (k) { if (!self.visited.has(k)) removed = true; });
+      if (removed) { self.drawTexture(); return; }
+      // aggiungere un paese costa un paese, non il mondo intero
+      var ctx = self.texCv.getContext('2d'), any = false;
+      ctx.lineJoin = 'round';
+      self.visited.forEach(function (k) { if (!self.painted.has(k) && BY_CODE[k]) { self.paintCountry(ctx, BY_CODE[k], true); self.painted.add(k); any = true; } });
+      if (any) self.upload();
+    }, 30);
   };
   Globe.prototype.resize = function () {
     var w = this.host.clientWidth;
@@ -336,7 +372,9 @@
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(this.u.lam, this.lam); gl.uniform1f(this.u.tilt, this.tilt);
       gl.uniform1f(this.u.px, 2 / this.cv.width); gl.uniform1f(this.u.S, this.o.S * this.zoom);
-      gl.uniform3fv(this.u.rim, this.pal.rim); gl.uniform1f(this.u.shadeK, this.pal.shade);
+      gl.uniform3fv(this.u.fog, this.fogV || (this.fogV = rgb(this.pal.fog)));
+      gl.uniform3fv(this.u.glow, this.glowV || (this.glowV = rgb(this.pal.glow)));
+      gl.uniform1f(this.u.glowK, this.pal.glowK);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
     this.drawOverlay(t || now());
@@ -366,6 +404,21 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.ov.width, this.ov.height);
     ctx.setTransform(s, 0, 0, s, 0, 0);
+    if (this.o.labels && this.zoom < 1.6) {
+      ctx.font = 'italic 500 ' + (this.size < 420 ? 10 : 12) + 'px Figtree, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = this.pal.label;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
+      var seen = {};
+      for (var o = 0; o < OCEANS.length; o++) {
+        var oc = OCEANS[o], name = lang() === 'it' ? oc[2] : oc[3], lp = this.project(oc[0], oc[1]);
+        if (lp.z < 0.35 || seen[name]) continue;
+        seen[name] = 1;
+        ctx.globalAlpha = clamp((lp.z - 0.35) / 0.25, 0, 1) * 0.85;
+        ctx.fillText(name, lp.x, lp.y);
+      }
+      ctx.globalAlpha = 1;
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    }
     var R0 = this.o.dotR * (this.size < 360 ? 0.8 : 1);
     var list = this.dots;
     for (var i = 0; i < list.length; i++) {
@@ -870,8 +923,8 @@
           '<div class="vp-f"><small>' + lbl(ti.bk_first, te.bk_first) + '</small><b>' + firstTrip() + '</b></div></div>' +
         '<div class="vp-map"><canvas data-visa></canvas></div><div class="mrz" data-mrz-v>' + mrzV() + '</div></div></div></div>';
       var stamps =
-        '<div class="leaf-face leaf-front paper"><img class="paper-img" src="assets/passport/timbri-1.jpg" alt="" draggable="false"></div>' +
-        '<div class="leaf-face leaf-back paper"><img class="paper-img" src="assets/passport/timbri-3.jpg" alt="" draggable="false"><span class="page-no">— 2 —</span></div>';
+        '<div class="leaf-face leaf-front paper"><img class="paper-img" src="assets/passport/timbri-1.jpg" alt="" draggable="false" loading="lazy" decoding="async"></div>' +
+        '<div class="leaf-face leaf-back paper"><img class="paper-img" src="assets/passport/timbri-3.jpg" alt="" draggable="false" loading="lazy" decoding="async"><span class="page-no">— 2 —</span></div>';
       var base = '<div class="leaf-face endpaper base" style="transform:translateZ(-' + (LEAVES * 1.2 + 2) + 'px)">' + GUILLOCHE + '<span class="ep-emblem">' + emblemSVG() + '</span></div>';
       book.innerHTML = '<div class="book-shadow" aria-hidden="true"></div><div class="book-block" aria-hidden="true"></div>' + base +
         [cover, data + visa, stamps].map(function (h, k) { return '<div class="leaf" data-leaf="' + k + '">' + h + '</div>'; }).join('');
@@ -1153,7 +1206,7 @@
   }
   function initClosing() {
     var host = $('[data-closing-globe]'); if (!host || !WORLD.length) return;
-    closingGlobe = new Globe(host, { tex: 2048, pal: 'forest', lam: -20, tilt: 20, auto: 0.03, interactive: false, dotR: 7, S: 0.98 });
+    closingGlobe = new Globe(host, { tex: 2048, pal: 'forest', lam: -20, tilt: 20, auto: 0.03, interactive: false, dotR: 6, S: 0.92, labels: false });
     onVisible(host, function (v) { if (v) updateClosing(); });
   }
 
@@ -1162,10 +1215,20 @@
     var nav = $('[data-nav]');
     var onScroll = function () { nav.classList.toggle('is-stuck', window.scrollY > 8); };
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    var links = $$('.nav-links a');
+    if ('IntersectionObserver' in window && links.length) {
+      var spy = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          links.forEach(function (l) { if (l.getAttribute('href') === '#' + e.target.id) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      ['top', 'fonti', 'home', 'passaporto', 'viaggi', 'amici', 'condividi', 'scarica'].forEach(function (id) { var el = document.getElementById(id); if (el) spy.observe(el); });
+    }
     // la barra in basso compare quando i pulsanti degli store sono fuori vista
     var dock = $('[data-dock]'), heroStores = $('.hero [data-stores]'), closing = $('#scarica'), a = false, b = false;
     function sync() { var on = !a && !b; dock.classList.toggle('is-on', on); dock.setAttribute('aria-hidden', String(!on)); $('a', dock).tabIndex = on ? 0 : -1; }
-    if (heroStores) onVisible(heroStores, function (v, e) { a = v || (e && e.boundingClientRect.top > 0); sync(); });
+    if (heroStores) onVisible(heroStores, function (v) { a = v; sync(); });
     if (closing) onVisible(closing, function (v) { b = v; sync(); });
     // comparsa allo scroll, una volta
     var items = $$('.section-head, .src-grid, .home-copy, .phone-wrap, .pp-grid, .trip-card, .friends-copy, .postcard-wrap, .share-copy, .fan, .promise-item, .closing-inner');

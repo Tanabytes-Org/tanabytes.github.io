@@ -2,7 +2,9 @@
 window.TB_I18N = {
   "en": {
     "privacy_title": "Privacy Policy",
-    "privacy_subtitle": "Last updated: November 2, 2026",
+    "privacy_subtitle": "Last updated: December 10, 2026",
+    "privacy_web_stats_title": "Website statistics",
+    "privacy_web_stats_desc": "Tanabytes measures page views and clicks to the App Store and Google Play on the Dotted website. To understand how visitors find the page, the browser sends a broad source category such as Instagram, Google or direct traffic. The report stores daily totals in Cloudflare D1. These statistics use no cookies or visitor identifiers and do not store IP addresses, full URLs or account data.",
     "privacy_sec1_title": "1. In short",
     "privacy_sec1_desc": "Your photos and your Google Maps timeline file <strong>never leave your phone</strong>: Dotted only keeps the places it finds in them. Your places are synced with your account so you never lose them. No ads, no profiling, and we never sell your data. We use anonymous usage statistics to improve the app, and you can turn them off in Settings. You can delete your account and all your data right from the app. Friends and shared trips are optional: your friends only see an approximate map of your places, which you can hide at any time.",
     "privacy_sec2_title": "2. Who handles your data",
@@ -37,7 +39,9 @@ window.TB_I18N = {
   },
   "it": {
     "privacy_title": "Informativa sulla Privacy",
-    "privacy_subtitle": "Ultimo aggiornamento: 2 novembre 2026",
+    "privacy_subtitle": "Ultimo aggiornamento: 10 dicembre 2026",
+    "privacy_web_stats_title": "Statistiche del sito",
+    "privacy_web_stats_desc": "Tanabytes misura le visualizzazioni della pagina Dotted e i clic verso App Store e Google Play. Per capire come si arriva alla pagina, il browser invia una categoria di provenienza, per esempio Instagram, Google o traffico diretto. Il report conserva i totali giornalieri su Cloudflare D1. Queste statistiche non usano cookie o identificativi dei visitatori e non conservano indirizzi IP, URL completi o dati dell’account.",
     "privacy_sec1_title": "1. In breve",
     "privacy_sec1_desc": "Le tue foto e il file dei tuoi spostamenti di Google Maps <strong>non lasciano mai il telefono</strong>: Dotted tiene solo i posti che ci trova. I tuoi posti sono sincronizzati con il tuo account, così non li perdi. Niente pubblicità, niente profilazione, e non vendiamo i tuoi dati. Usiamo statistiche d'uso anonime per migliorare l'app, e puoi spegnerle nelle Impostazioni. Puoi eliminare l'account e tutti i tuoi dati direttamente dall'app. Gli amici e i viaggi condivisi sono facoltativi: i tuoi amici vedono solo una mappa approssimata dei tuoi posti, che puoi nascondere quando vuoi.",
     "privacy_sec2_title": "2. Chi tratta i dati",

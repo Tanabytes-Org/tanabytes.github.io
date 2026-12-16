@@ -8,7 +8,7 @@
 */
 (function () {
   var dict = window.TB_I18N || {};
-  // Le pagine con una chiave dedicata usano la lingua HTML fino alla prima scelta esplicita.
+  // Le pagine con una chiave dedicata salvano solo la scelta esplicita.
   var pageKey = document.documentElement.getAttribute('data-lang-key');
   var KEY = pageKey || 'site_lang';
 
@@ -17,7 +17,6 @@
       var saved = localStorage.getItem(KEY) || (!pageKey && localStorage.getItem('daygood_lang'));
       if (saved && dict[saved]) return saved;
     } catch (e) {}
-    if (pageKey) return document.documentElement.lang;
     var nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
     return nav === 'it' ? 'it' : 'en';
   }

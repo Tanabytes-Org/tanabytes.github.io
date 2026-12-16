@@ -8,18 +8,21 @@
 */
 (function () {
   var dict = window.TB_I18N || {};
-  var KEY = 'site_lang';
+  // Le pagine con una chiave dedicata usano la lingua HTML fino alla prima scelta esplicita.
+  var pageKey = document.documentElement.getAttribute('data-lang-key');
+  var KEY = pageKey || 'site_lang';
 
   function initial() {
     try {
-      var saved = localStorage.getItem(KEY) || localStorage.getItem('daygood_lang');
+      var saved = localStorage.getItem(KEY) || (!pageKey && localStorage.getItem('daygood_lang'));
       if (saved && dict[saved]) return saved;
     } catch (e) {}
+    if (pageKey) return document.documentElement.lang;
     var nav = (navigator.language || 'en').slice(0, 2).toLowerCase();
     return nav === 'it' ? 'it' : 'en';
   }
 
-  function apply(lang) {
+  function apply(lang, initializing) {
     var t = dict[lang];
     if (!t) return;
     document.documentElement.lang = lang;
@@ -37,7 +40,9 @@
       b.setAttribute('aria-pressed', String(b.getAttribute('data-lang-set') === lang));
     });
     if (t.page_title) document.title = t.page_title;
-    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    if (!pageKey || !initializing) {
+      try { localStorage.setItem(KEY, lang); } catch (e) {}
+    }
     document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
   }
 
@@ -47,5 +52,5 @@
   });
 
   window.tbLang = { apply: apply, current: function () { return document.documentElement.lang; } };
-  apply(initial());
+  apply(initial(), true);
 })();

@@ -253,7 +253,7 @@
     this.running = false; this.last = 0;
     onVisible(host, function (v) {
       self.visible = v;
-      if (v && !self.texReady) { self.texReady = true; idle(function () { self.drawTexture(); host.classList.add('is-ready'); self.start(); }); return; }
+      if (v && !self.texReady) { self.texReady = true; (self.o.preview ? requestAnimationFrame : idle)(function () { self.drawTexture(); host.classList.add('is-ready'); self.start(); }); return; }
       if (v && self.texReady) self.start();
     }, { rootMargin: '200px' });
     document.addEventListener('visibilitychange', function () { if (!document.hidden && self.visible) self.start(); });
@@ -355,7 +355,7 @@
       var f = this.fly, k = clamp((t - f.t0) / f.dur, 0, 1), e = easeInOut(k);
       this.lam = lerp(f.l0, f.l1, e); this.tilt = lerp(f.t0a, f.t1, e);
       this.zoom = Math.exp(lerp(Math.log(f.z0), Math.log(f.z1), e)); this.R = this.R0 * this.zoom;
-      if (k >= 1) { this.fly = null; this.idleAt = t + (this.o.holdAfterFly || 2500); }
+      if (k >= 1) { this.dirty = true; this.fly = null; this.idleAt = t + (this.o.holdAfterFly || 2500); }
     } else if (!this.dragging) {
       if (Math.abs(this.vl) > 1e-4 || Math.abs(this.vt) > 1e-4) {
         this.lam += this.vl * dt * 60; this.tilt = clamp(this.tilt + this.vt * dt * 60, -1.1, 1.1);
@@ -364,7 +364,10 @@
         this.lam -= this.o.auto * dt;
       }
     }
+    if (this.o.preview && !this.dirty && !this.fly && !this.dragging && !this.vl && !this.vt &&
+        this.dots.every(function (d) { return t - d.born > 1000; })) return;
     this.render(t);
+    this.dirty = false;
   };
   Globe.prototype.render = function (t) {
     if (this.ok) {
@@ -404,7 +407,15 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.ov.width, this.ov.height);
     ctx.setTransform(s, 0, 0, s, 0, 0);
-    if (this.o.labels && this.zoom < 1.6) {
+    // A forte ingrandimento ridisegna i confini dai vettori, senza ingrandire la texture.
+    var flat, self = this;
+    if (this.o.preview && (!this.ok || this.zoom >= 5)) {
+      flat = drawFlat(ctx, this.size, this.size, {
+        lon: this.lam / D2R, lat: this.tilt / D2R, span: this.size / (this.R * D2R)
+      }, { sea: this.pal.sea, land: this.pal.land, border: this.pal.border,
+        fill: function (c) { return self.visited.has(c.code) ? self.pal.visited : null; } });
+    }
+    if (!flat && this.o.labels && this.zoom < 1.6) {
       ctx.font = 'italic 500 ' + (this.size < 420 ? 10 : 12) + 'px Figtree, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = this.pal.label;
       if ('letterSpacing' in ctx) ctx.letterSpacing = '1px';
@@ -421,8 +432,13 @@
     }
     var R0 = this.o.dotR * (this.size < 360 ? 0.8 : 1);
     var list = this.dots;
+    if (flat && this.route) {
+      ctx.save(); ctx.beginPath();
+      list.forEach(function (d) { ctx.lineTo(flat.x(d.lon), flat.y(d.lat)); });
+      ctx.strokeStyle = list[0].color; ctx.lineWidth = 2; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.restore();
+    }
     for (var i = 0; i < list.length; i++) {
-      var d = list[i], p = this.project(d.lon, d.lat);
+      var d = list[i], p = flat ? { x: flat.x(d.lon), y: flat.y(d.lat), z: 1 } : this.project(d.lon, d.lat);
       d._p = p;
       if (p.z < -0.02) continue;
       var a = clamp(p.z / 0.16, 0, 1) * (d.alpha == null ? 1 : d.alpha);
@@ -476,7 +492,7 @@
         lx = p[0]; ly = p[1];
       } else if (e.pointerType === 'mouse') {
         var d = self.dotAt(p[0], p[1]);
-        if (d !== self.hover) { self.hover = d; if (self.onHover) self.onHover(d); }
+        if (d !== self.hover) { self.dirty = true; self.hover = d; if (self.onHover) self.onHover(d); }
       }
     });
     function end(e) {
@@ -486,7 +502,7 @@
     }
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
-    el.addEventListener('pointerleave', function () { if (self.hover) { self.hover = null; if (self.onHover) self.onHover(null); } });
+    el.addEventListener('pointerleave', function () { if (self.hover) { self.dirty = true; self.hover = null; if (self.onHover) self.onHover(null); } });
   };
 
   /* =================================================================== timbri */
@@ -752,7 +768,7 @@
   }
   function initPhone() {
     var host = $('[data-phone-globe]'); if (!host || !WORLD.length) return;
-    var g = new Globe(host, { tex: 2048, lam: 10, tilt: 38, auto: 0.035, interactive: true, dotR: 5, holdAfterFly: 6000 });
+    var g = new Globe(host, { preview: true, tex: 2048, lam: 10, tilt: 38, auto: 0, interactive: true, dotR: 4.5, holdAfterFly: 6000 });
     var sheet = $('[data-sheet]'), pages = $('[data-sheet-pages]'), tabsEl = $('[data-ph-tabs]');
     var tab = 'passport', sel = { trips: -1, friends: -1 };
     var myPts = DEMO.map(function (d) { return [d[0], d[1]]; });
@@ -772,13 +788,13 @@
         return '<div class="ph-country"><span class="n">' + byC[code] + '</span><b>' + esc(cname(BY_CODE[code])) + '</b><small>' + fmt(t.ph_since, { y: since[code] || 2020 }) + '</small></div>';
       }).join('');
       pages.innerHTML =
-        '<div class="ph-page" data-page="passport"><div class="ph-h"><b>' + t.ph_passport + '</b><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg></div>' +
-        '<div class="ph-card ph-pcard"><span class="ph-mini-cover">' + emblemSVG() + '</span><span><b>' + t.ph_custom + '</b><small>' + fmt(t.ph_stats, { c: myCountries.size, k: myConts.size }) + '</small><a class="pill" href="#passaporto">' + t.ph_open + ' ›</a></span></div>' +
-        '<div class="ph-seg"><span>' + t.ph_places + '</span><span>' + t.ph_stamps + '</span><span>' + t.ph_countries + '</span></div>' + countriesHtml + '</div>' +
-        '<div class="ph-page" data-page="trips"><div class="ph-h"><b>' + t.ph_trips + '</b><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div class="ph-rows">' +
+        '<div class="ph-page" data-page="passport"><div class="ph-h"><b>' + t.ph_passport + '</b></div>' +
+        '<a class="ph-card ph-pcard" href="#libretto"><span class="ph-mini-cover cover">' + coverFace(t.book_cover_word) + '</span><span><b>' + t.ph_custom + '</b><small>' + fmt(t.ph_stats, { c: myCountries.size, k: myConts.size }) + '</small><span class="pill">' + t.ph_open + ' ›</span></span></a>' +
+        '<div class="ph-countries">' + t.ph_countries + '</div>' + countriesHtml + '</div>' +
+        '<div class="ph-page" data-page="trips"><div class="ph-h"><b>' + t.ph_trips + '</b></div><div class="ph-rows">' +
         TRIPS.map(function (tr, i) { return '<button type="button" class="ph-row" style="--rc:' + tr.color + '" data-trip-i="' + i + '"><canvas></canvas><span><b>' + esc(it ? tr.it : tr.en) + '</b><small>' + fmt(t.ph_days, { d: tr.days, p: tr.pts.length }) + '</small></span><i class="dotc"></i></button>'; }).join('') + '</div></div>' +
-        '<div class="ph-page" data-page="friends"><div class="ph-h"><b>' + t.ph_friends + '</b><svg viewBox="0 0 24 24"><circle cx="10" cy="8.5" r="3.2"/><path d="M4 19.5a6 6 0 0 1 12 0M19 8v6M16 11h6"/></svg></div>' +
-        '<div class="ph-card ph-post"><small>' + t.fr_postcard + '</small><p>' + t.fr_hand + '</p></div><div class="ph-rows">' +
+        '<div class="ph-page" data-page="friends"><div class="ph-h"><b>' + t.ph_friends + '</b></div>' +
+        '<div class="ph-rows">' +
         FRIENDS.map(function (f, i) { return '<button type="button" class="ph-row" style="--rc:' + f.color + '" data-friend-i="' + i + '"><span class="ph-avatar-i">' + f.ini + '</span><span><b>' + f.name + '</b><small>' + fmt(t.ph_fr_line, { t: f.trips, c: f.countries }) + ' · ' + fmt(t.ph_stamps_n, { n: f.stamps }) + '</small></span></button>'; }).join('') + '</div></div>';
       $$('[data-trip-i]', pages).forEach(function (b) {
         var tr = TRIPS[+b.getAttribute('data-trip-i')];
@@ -799,19 +815,20 @@
       setDots(f.pts, f.color); var c = centroid(f.pts); g.flyTo(c[0], c[1] - 8, 1500, 1.25);
     }
     function show(name, silent) {
-      tab = name;
+      tab = name; g.route = name === 'trips';
       var idx = ['passport', 'trips', 'friends'].indexOf(name);
       tabsEl.style.setProperty('--ti', idx);
       $$('[data-ph-tab]', tabsEl).forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-ph-tab') === name)); });
       $$('.ph-page', pages).forEach(function (p) { p.inert = p.getAttribute('data-page') !== name; p.classList.toggle('is-on', !p.inert); });
       if (silent) return;
-      if (name === 'passport') { setDots(myPts, C.terracotta); g.setVisited(myCountries); g.flyTo(12, 30, 1500); }
+      if (at === 2) setStop(1);
+      if (name === 'passport') { setDots(myPts, C.terracotta); g.setVisited(myCountries); g.flyTo(12, 43, 900, 1.28); }
       else { g.setVisited([]); if (name === 'trips') pickTrip(sel.trips < 0 ? 0 : sel.trips); else pickFriend(sel.friends < 0 ? 0 : sel.friends); }
     }
     $$('[data-ph-tab]', tabsEl).forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-ph-tab')); }); });
 
     // il foglio: tre altezze, come nell'app
-    var STOPS = [0.15, 0.47, 0.66], at = 1;
+    var STOPS = [0.16, 0.51, 0.66], at = 1;
     function setStop(i) { at = i; sheet.style.setProperty('--sy', (STOPS[i] * 100) + '%'); }
     setStop(1);
     var grab = $('[data-sheet-grab]'), y0 = 0, s0 = 0, h = 0, drag = false, lastY = 0, lastT = 0, vy = 0;
@@ -835,7 +852,59 @@
     grab.addEventListener('pointerup', up); grab.addEventListener('pointercancel', up);
 
     build();
-    setDots(myPts, C.terracotta); g.setVisited(myCountries); g.flyTo(12, 32, 10);
+    setDots(myPts, C.terracotta); g.setVisited(myCountries); g.flyTo(12, 43, 10, 1.28);
+    // Un viaggio dimostrativo. Qualunque gesto sul telefono restituisce il controllo.
+    var phone = $('[data-phone]'), tour = $('[data-tour]'), route = $('[data-route]');
+    var timer, started = false, playing = false;
+    function stopTour() {
+      started = true;
+      if (!playing) return;
+      clearTimeout(timer);
+      playing = false;
+      route.hidden = true;
+      tour.classList.remove('playing');
+      $('span', tour).textContent = L().home_caption;
+      g.fly = null;
+    }
+    function playTour() {
+      started = playing = true;
+      tour.classList.add('playing');
+      $('span', tour).textContent = L().tour_stop;
+      setStop(1);
+      sel.trips = 0;
+      show('trips');
+      $('[data-page="trips"]').scrollTop = 0;
+      var stops = [[-9.13, 38.71, lang() === 'it' ? 'Lisbona' : 'Lisbon'], [-9.39, 38.79, 'Sintra'], [-8.61, 41.15, 'Porto']];
+      function visit(i) {
+        if (i === stops.length) { stopTour(); show('passport'); return; }
+        var city = stops[i];
+        route.textContent = city[2];
+        route.hidden = false;
+        g.flyTo(city[0], city[1], 840, 17);
+        timer = setTimeout(function () { visit(i + 1); }, 1450);
+      }
+      timer = setTimeout(function () { visit(0); }, 1200);
+    }
+    tour.addEventListener('click', function () {
+      if (playing) { stopTour(); show('passport'); return; }
+      phone.scrollIntoView({ block: 'center', behavior: REDUCE ? 'instant' : 'smooth' });
+      playTour();
+    });
+    phone.addEventListener('keydown', stopTour);
+    phone.addEventListener('click', stopTour);
+    phone.addEventListener('pointerdown', function () { if (playing) stopTour(); });
+    phone.addEventListener('wheel', function () { if (playing) stopTour(); }, { passive: true });
+    grab.addEventListener('pointerdown', stopTour);
+    g.onDrag = stopTour;
+    if (!REDUCE) window.addEventListener('scroll', function firstScroll() {
+      if (window.scrollY < 48) return;
+      var r = phone.getBoundingClientRect();
+      if (!started && r.top > innerHeight * 0.38) return;
+      window.removeEventListener('scroll', firstScroll);
+      if (!started && r.top > 0 && r.top < innerHeight * 0.38 && r.bottom > innerHeight * 0.55) playTour();
+    });
+    onVisible(phone, function (visible) { if (!visible && playing) { stopTour(); show('passport'); } });
+    document.addEventListener('langchange', stopTour);
     document.addEventListener('langchange', build);
   }
 
@@ -843,6 +912,11 @@
   function emblemSVG(color) {
     color = color || '#DCBB78';
     return '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="' + color + '" stroke-width="4.2"><circle cx="50" cy="50" r="40"/><ellipse cx="50" cy="50" rx="17" ry="40"/><path d="M10 50h80M50 10v80M16 30h68M16 70h68"/></g><circle cx="50" cy="50" r="12" fill="rgba(192,74,38,.35)"/><circle cx="50" cy="50" r="7.5" fill="#C04A26"/></svg>';
+  }
+  function coverFace(word) {
+    return '<div class="cover-in"><span class="cover-word">' + word + '</span>' +
+      '<svg class="cover-emblem" viewBox="-43 -43 86 86" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.35"><circle r="41"/><ellipse rx="19.5" ry="41"/><path d="M-41 0h82M0 -41v82M-34.4 -22.3Q0 -11 34.4 -22.3M-34.4 22.3Q0 11 34.4 22.3"/></g></svg>' +
+      '<span class="cover-brand">Dotted</span>' + CHIP + '</div>';
   }
   var CHIP = '<svg class="cover-chip" viewBox="0 0 48 30" aria-hidden="true"><g fill="none" stroke="#DCBB78" stroke-width="2.6"><rect x="2" y="2" width="44" height="26" rx="3"/><circle cx="24" cy="15" r="7"/><path d="M2 15h10M36 15h10"/></g></svg>';
   /* Copertine e colori della mappa: passport_screen.dart (passportCovers, coverThemes) e render/palette.dart */
@@ -877,8 +951,8 @@
   function initPassport() {
     var book = $('[data-book]'); if (!book) return;
     var stage = $('[data-book-stage]'), nameIn = $('[data-book-name]'), cnt = $('[data-book-count]'), studio = $('.studio');
-    var prev = $('[data-book-prev]'), next = $('[data-book-next]'), smrz = $('[data-studio-mrz]');
-    var state = { i: 0, cover: 'foresta', name: '' }, LEAVES = 3, busy = 0;
+    var prev = $('[data-book-prev]'), next = $('[data-book-next]');
+    var state = { i: 0, cover: 'foresta', name: nameIn.placeholder }, LEAVES = 3, busy = 0;
     var myCountries = new Set(DEMO.map(function (d) { var c = countryNear(d[0], d[1]); return c && c.code; }).filter(Boolean));
     var STATS = { places: DEMO.length, stamps: 27, regions: 31, continents: 6 };
 
@@ -897,8 +971,7 @@
     function build() {
       var t = L();
       var cover =
-        '<div class="leaf-face leaf-front cover"><div class="cover-in"><div class="cover-lines"><span>Dotted</span><span data-cover-name>' + esc(shownName()) + '</span></div>' +
-        '<span class="cover-emblem">' + emblemSVG() + '</span><span class="cover-word">' + t.book_cover_word + '</span>' + CHIP + '</div></div>' +
+        '<div class="leaf-face leaf-front cover">' + coverFace(t.book_cover_word) + '</div>' +
         '<div class="leaf-face leaf-back endpaper">' + GUILLOCHE + '<span class="ep-emblem">' + emblemSVG() + '</span></div>';
       var f = function (it, en, v, cls) { return '<div class="dp-f' + (cls ? ' ' + cls : '') + '"><small>' + lbl(it, en) + '</small><b' + (cls === 'dp-f--big' ? ' data-holder' : '') + '>' + esc(v) + '</b></div>'; };
       var data =
@@ -926,7 +999,7 @@
       var base = '<div class="leaf-face endpaper base" style="transform:translateZ(-' + (LEAVES * 1.2 + 2) + 'px)">' + GUILLOCHE + '<span class="ep-emblem">' + emblemSVG() + '</span></div>';
       book.innerHTML = '<div class="book-shadow" aria-hidden="true"></div><div class="book-block" aria-hidden="true"></div>' + base +
         [cover, data + visa, stamps].map(function (h, k) { return '<div class="leaf" data-leaf="' + k + '">' + h + '</div>'; }).join('');
-      applyCover(); layout(true); drawVisa(); syncStudio(); fit();
+      applyCover(); layout(true); drawVisa(); fit();
     }
     // come il FittedBox dell'app: le righe che non entrano si stringono, senza perdere parole
     function fit() {
@@ -955,7 +1028,8 @@
     }
     function applyCover() {
       book.style.setProperty('--cover', COVERS[state.cover]);
-      if (studio) studio.style.setProperty('--cover', COVERS[state.cover]);
+      studio.style.setProperty('--cover', COVERS[state.cover]);
+      $('[data-phone]').style.setProperty('--cover', COVERS[state.cover]);
       $$('.swatch').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cover') === state.cover)); });
     }
     function layout(instant) {
@@ -969,37 +1043,47 @@
       });
       var t = L();
       cnt.textContent = state.i === 0 ? t.book_cover_label : fmt(t.book_page, { a: state.i, b: LEAVES });
-      prev.disabled = state.i === 0; next.disabled = state.i >= LEAVES;
+      prev.disabled = state.i === 0;
+      stage.setAttribute('aria-label', t.ph_passport);
+      prev.setAttribute('aria-label', lang() === 'it' ? 'Pagina precedente' : 'Previous page');
+      next.setAttribute('aria-label', state.i === LEAVES ? (lang() === 'it' ? 'Chiudi' : 'Close') : (lang() === 'it' ? 'Pagina successiva' : 'Next page'));
+      next.classList.toggle('is-close', state.i === LEAVES);
+      if (state.i === LEAVES) cnt.textContent = lang() === 'it' ? 'Chiudi il passaporto' : 'Close passport';
     }
     function setI(n) {
       n = clamp(n, 0, LEAVES); if (n === state.i) return;
       clearTimeout(busy);
-      if (state.i === 0) { // prima il libretto gira di un quarto, poi si apre la copertina
+      var opening = state.i === 0;
+      state.i = n;
+      if (opening) {
         book.classList.add('is-open');
-        cnt.textContent = fmt(L().book_page, { a: n, b: LEAVES });
-        busy = setTimeout(function () { state.i = n; layout(); }, REDUCE ? 0 : 520);
+        layout();
       } else if (n === 0) {
-        state.i = 0; layout();
+        layout();
         busy = setTimeout(function () { book.classList.remove('is-open'); }, REDUCE ? 0 : 760);
-      } else { state.i = n; layout(); }
+      } else { layout(); }
     }
-    function syncStudio() { if (smrz) smrz.innerHTML = mrzP(); }
-    next.addEventListener('click', function () { setI(state.i + 1); });
+    function advance() { setI(state.i === LEAVES ? 0 : state.i + 1); }
+    cnt.addEventListener('click', advance);
+    next.addEventListener('click', advance);
+    stage.addEventListener('pointercancel', function () { px = null; });
+    onVisible(stage, function (v) { if (v) stage.classList.add('presented'); }, { threshold: 0.4 });
     prev.addEventListener('click', function () { setI(state.i - 1); });
     var px = null, py = null;
     stage.addEventListener('pointerdown', function (e) { px = e.clientX; py = e.clientY; });
     stage.addEventListener('pointerup', function (e) {
       if (px == null) return; var dx = e.clientX - px, dy = e.clientY - py; px = null;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { setI(state.i + (dx < 0 ? 1 : -1)); return; }
+      if (Math.abs(dy) > 12) return;
       if (!book.classList.contains('is-open')) { setI(1); return; }
       // come nell'app: la metà di sotto va avanti, quella di sopra torna indietro
       var r = book.getBoundingClientRect();
-      setI(state.i + (e.clientY >= r.top ? 1 : -1));
+      if (e.clientY >= r.top) advance(); else setI(state.i - 1);
     });
     stage.tabIndex = 0;
     stage.setAttribute('role', 'group');
     stage.addEventListener('keydown', function (e) {
-      if (['ArrowRight', 'ArrowDown', 'Enter', ' '].indexOf(e.key) >= 0) { e.preventDefault(); setI(state.i + 1); }
+      if (['ArrowRight', 'ArrowDown', 'Enter', ' '].indexOf(e.key) >= 0) { e.preventDefault(); advance(); }
       if (['ArrowLeft', 'ArrowUp'].indexOf(e.key) >= 0) { e.preventDefault(); setI(state.i - 1); }
     });
     var sw = $('[data-book-covers]');
@@ -1010,14 +1094,18 @@
     }
     sw.addEventListener('click', function (e) {
       var b = e.target.closest('[data-cover]'); if (!b) return;
-      state.cover = b.getAttribute('data-cover'); applyCover(); drawVisa();
+      state.cover = b.getAttribute('data-cover'); applyCover(); drawVisa(); setI(0);
     });
     nameIn.addEventListener('input', function () {
-      state.name = nameIn.value.replace(/[<>]/g, '').slice(0, 24);
+      setI(1);
+      state.name = nameIn.value.replace(/[<>]/g, '').trim().slice(0, 24) || nameIn.placeholder;
       var set = function (sel, v, html) { var el = $(sel, book); if (el) el[html ? 'innerHTML' : 'textContent'] = v; };
-      set('[data-cover-name]', shownName()); set('[data-holder]', shownName()); set('[data-sig]', holder());
+      set('[data-holder]', shownName()); set('[data-sig]', holder());
       set('[data-initials]', initials() || emblemSVG('#4D5E57'), true);
-      set('[data-mrz-p]', mrzP(), true); set('[data-mrz-v]', mrzV(), true); syncStudio(); fit();
+      set('[data-mrz-p]', mrzP(), true); set('[data-mrz-v]', mrzV(), true); fit();
+    });
+    nameIn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { nameIn.blur(); stage.scrollIntoView({ block: 'center' }); }
     });
     buildSwatches(); build();
     if (document.fonts) document.fonts.ready.then(fit);
@@ -1223,11 +1311,6 @@
       }, { rootMargin: '-45% 0px -50% 0px' });
       ['top', 'fonti', 'home', 'passaporto', 'viaggi', 'amici', 'condividi', 'scarica'].forEach(function (id) { var el = document.getElementById(id); if (el) spy.observe(el); });
     }
-    // la barra in basso compare dopo l’anteprima
-    var dock = $('[data-dock]'), heroSection = $('.hero'), closing = $('#scarica'), a = false, b = false;
-    function sync() { var on = !a && !b; dock.classList.toggle('is-on', on); dock.setAttribute('aria-hidden', String(!on)); $('a', dock).tabIndex = on ? 0 : -1; }
-    if (heroSection) onVisible(heroSection, function (v) { a = v; sync(); });
-    if (closing) onVisible(closing, function (v) { b = v; sync(); });
     // comparsa allo scroll, una volta
     var items = $$('.section-head, .src-grid, .home-copy, .hero-stage, .pp-grid, .trip-card, .friends-copy, .postcard-wrap, .share-copy, .fan, .promise-item, .closing-inner');
     if ('IntersectionObserver' in window && !REDUCE) {

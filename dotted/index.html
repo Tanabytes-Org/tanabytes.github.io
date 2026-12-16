@@ -55,6 +55,7 @@
         <div class="hero-copy">
           <h1 class="display hero-title" data-i18n="hero_title">Your travels on one map.</h1>
           <p class="lead hero-lead" data-i18n="hero_lead">Dotted turns your photos and Google Maps data into a map of places you’ve visited and a passport full of stamps.</p>
+          <button type="button" class="tour" data-tour><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L20 12 7 20Z"/></svg><span data-i18n="home_caption">Play a trip through Portugal</span></button>
           <div class="stores" data-stores></div>
           <p class="hero-note" data-i18n="hero_note">For iPhone, iPad and Android.</p>
         </div>
@@ -63,6 +64,7 @@
           <div class="phone" data-phone>
             <div class="phone-screen">
               <div class="ph-globe" data-phone-globe></div>
+              <div class="ph-status" aria-hidden="true">9:41<svg viewBox="0 0 55 12"><path d="M0 10V8h2v2zm4 0V6h2v4zm4 0V4h2v6zm4 0V2h2v8zM18 4Q25-2 32 4L25 11Z"/><rect x="36" y="1" width="17" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="38" y="3" width="13" height="6" rx="1"/></svg></div>
               <div class="ph-top">
                 <span class="logo logo--sm"><span class="logo-dot" aria-hidden="true"></span>dotted</span>
                 <span class="ph-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
@@ -72,7 +74,7 @@
                 <div class="ph-pages" data-sheet-pages></div>
               </div>
               <div class="ph-bar">
-                <div class="ph-tabs" role="tablist" aria-label="App tabs" data-ph-tabs>
+                <div class="ph-tabs" role="tablist" aria-label="Dotted" data-ph-tabs>
                   <span class="ph-lens" aria-hidden="true"></span>
                   <button type="button" role="tab" data-ph-tab="passport" aria-selected="true">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16.5h6"/></svg><span data-i18n="tab_passport">Passport</span>
@@ -84,12 +86,13 @@
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M15.5 5.5a3.2 3.2 0 0 1 0 6.2M17.5 14.2a6 6 0 0 1 3.5 5.3"/></svg><span data-i18n="tab_friends">Friends</span>
                   </button>
                 </div>
-                <span class="ph-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
               </div>
             </div>
+            <div class="route-label" data-route hidden></div>
             <span class="phone-island" aria-hidden="true"></span>
           </div>
-          <p class="caption" data-i18n="home_caption">Try the three tabs with sample trips.</p>
+          <p class="caption" data-i18n="tour_hint">Interactive preview · Try the tabs</p>
+
         </div>
       </div>
     </section>
@@ -175,25 +178,30 @@
     <section class="section passport" id="passaporto">
       <div class="wrap">
         <div class="section-head section-head--dark">
-          <h2 class="display h2" data-i18n="pp_title">A real passport to flip through.</h2>
-          <p class="lead" data-i18n="pp_lead">It fills up on its own. Watch your countries, regions and continents grow, and collect stamps: capitals, oceans, UNESCO sites, a whole country region by region.</p>
+          <h2 class="display h2" data-i18n="pp_title">A passport for your travels.</h2>
+          <p class="lead" data-i18n="pp_lead">Open the passport to see your map and stamps. Try changing the cover or signing your name.</p>
         </div>
 
         <div class="pp-grid">
-          <div class="book-stage" data-book-stage>
-            <div class="book" data-book>
-              <!-- i fogli li costruisce lo script -->
+          <div class="reader" id="libretto">
+            <div class="book-stage" data-book-stage>
+              <div class="book" data-book></div>
             </div>
+            <div class="book-nav">
+              <button type="button" class="round-btn" data-book-prev aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+              <button type="button" class="book-count" data-book-count aria-live="polite"></button>
+              <button type="button" class="round-btn" data-book-next aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+            </div>
+            <p class="studio-hint" data-i18n="studio_hint">Tap below the fold to go forward, above to go back.</p>
           </div>
 
           <aside class="studio" aria-label="Studio">
             <h3 class="studio-title" data-i18n="studio_title">Make it yours</h3>
-            <p class="studio-sub" data-i18n="studio_sub">In the app it's the Studio: cover, name and the colors of your map.</p>
-            <div class="studio-mrz" data-studio-mrz aria-hidden="true"></div>
+            <p class="studio-sub" data-i18n="studio_sub">Choose a cover and sign the first page.</p>
 
             <label class="field">
-              <span data-i18n="studio_name">Name on the cover</span>
-              <input type="text" maxlength="24" autocomplete="off" spellcheck="false" data-book-name data-i18n-attr="placeholder:studio_name_ph" placeholder="Your name">
+              <span data-i18n="studio_name">Name on the passport</span>
+              <input type="text" maxlength="24" autocomplete="off" spellcheck="false" data-book-name data-i18n-attr="placeholder:studio_name_ph" placeholder="Sofia Rossi">
             </label>
 
             <fieldset class="field">
@@ -201,12 +209,6 @@
               <div class="swatches" data-book-covers></div>
             </fieldset>
 
-            <div class="book-nav">
-              <button type="button" class="round-btn" data-book-prev aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
-              <span class="book-count" data-book-count aria-live="polite"></span>
-              <button type="button" class="round-btn" data-book-next aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
-            </div>
-            <p class="studio-hint" data-i18n="studio_hint">Tap the passport or use the arrows to turn the pages.</p>
           </aside>
         </div>
       </div>
@@ -359,13 +361,6 @@
       </span>
     </div>
   </footer>
-
-  <!-- barra in basso su telefono: lo store giusto sempre a un tocco -->
-  <div class="dock" data-dock aria-hidden="true">
-    <img src="assets/app-icon.png" width="40" height="40" alt="">
-    <span class="dock-text"><b>Dotted</b><span data-i18n="dock_sub">Your travel map</span></span>
-    <a class="btn btn--accent btn--sm" href="#scarica" data-smart-store tabindex="-1" data-i18n="dock_cta">Get it</a>
-  </div>
 
   <script src="assets/strings.js"></script>
   <script src="../lang/i18n.js"></script>

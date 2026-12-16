@@ -773,7 +773,7 @@
       }).join('');
       pages.innerHTML =
         '<div class="ph-page" data-page="passport"><div class="ph-h"><b>' + t.ph_passport + '</b><svg viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M6 12v6.5A1.5 1.5 0 0 0 7.5 20h9a1.5 1.5 0 0 0 1.5-1.5V12"/></svg></div>' +
-        '<div class="ph-card ph-pcard"><span class="ph-mini-cover">' + emblemSVG() + '</span><span><b>' + t.ph_custom + '</b><small>' + fmt(t.ph_stats, { c: myCountries.size, k: myConts.size }) + '</small><span class="pill">' + t.ph_open + ' ›</span></span></div>' +
+        '<div class="ph-card ph-pcard"><span class="ph-mini-cover">' + emblemSVG() + '</span><span><b>' + t.ph_custom + '</b><small>' + fmt(t.ph_stats, { c: myCountries.size, k: myConts.size }) + '</small><a class="pill" href="#passaporto">' + t.ph_open + ' ›</a></span></div>' +
         '<div class="ph-seg"><span>' + t.ph_places + '</span><span>' + t.ph_stamps + '</span><span>' + t.ph_countries + '</span></div>' + countriesHtml + '</div>' +
         '<div class="ph-page" data-page="trips"><div class="ph-h"><b>' + t.ph_trips + '</b><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><div class="ph-rows">' +
         TRIPS.map(function (tr, i) { return '<button type="button" class="ph-row" style="--rc:' + tr.color + '" data-trip-i="' + i + '"><canvas></canvas><span><b>' + esc(it ? tr.it : tr.en) + '</b><small>' + fmt(t.ph_days, { d: tr.days, p: tr.pts.length }) + '</small></span><i class="dotc"></i></button>'; }).join('') + '</div></div>' +
@@ -803,14 +803,12 @@
       var idx = ['passport', 'trips', 'friends'].indexOf(name);
       tabsEl.style.setProperty('--ti', idx);
       $$('[data-ph-tab]', tabsEl).forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-ph-tab') === name)); });
-      $$('.ph-page', pages).forEach(function (p) { p.classList.toggle('is-on', p.getAttribute('data-page') === name); });
-      $$('[data-home-go]').forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-home-go') === name); });
+      $$('.ph-page', pages).forEach(function (p) { p.inert = p.getAttribute('data-page') !== name; p.classList.toggle('is-on', !p.inert); });
       if (silent) return;
       if (name === 'passport') { setDots(myPts, C.terracotta); g.setVisited(myCountries); g.flyTo(12, 30, 1500); }
       else { g.setVisited([]); if (name === 'trips') pickTrip(sel.trips < 0 ? 0 : sel.trips); else pickFriend(sel.friends < 0 ? 0 : sel.friends); }
     }
     $$('[data-ph-tab]', tabsEl).forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-ph-tab')); }); });
-    $$('[data-home-go]').forEach(function (b) { b.addEventListener('click', function () { show(b.getAttribute('data-home-go')); }); });
 
     // il foglio: tre altezze, come nell'app
     var STOPS = [0.15, 0.47, 0.66], at = 1;
@@ -1225,13 +1223,13 @@
       }, { rootMargin: '-45% 0px -50% 0px' });
       ['top', 'fonti', 'home', 'passaporto', 'viaggi', 'amici', 'condividi', 'scarica'].forEach(function (id) { var el = document.getElementById(id); if (el) spy.observe(el); });
     }
-    // la barra in basso compare quando i pulsanti degli store sono fuori vista
-    var dock = $('[data-dock]'), heroStores = $('.hero [data-stores]'), closing = $('#scarica'), a = false, b = false;
+    // la barra in basso compare dopo l’anteprima
+    var dock = $('[data-dock]'), heroSection = $('.hero'), closing = $('#scarica'), a = false, b = false;
     function sync() { var on = !a && !b; dock.classList.toggle('is-on', on); dock.setAttribute('aria-hidden', String(!on)); $('a', dock).tabIndex = on ? 0 : -1; }
-    if (heroStores) onVisible(heroStores, function (v) { a = v; sync(); });
+    if (heroSection) onVisible(heroSection, function (v) { a = v; sync(); });
     if (closing) onVisible(closing, function (v) { b = v; sync(); });
     // comparsa allo scroll, una volta
-    var items = $$('.section-head, .src-grid, .home-copy, .phone-wrap, .pp-grid, .trip-card, .friends-copy, .postcard-wrap, .share-copy, .fan, .promise-item, .closing-inner');
+    var items = $$('.section-head, .src-grid, .home-copy, .hero-stage, .pp-grid, .trip-card, .friends-copy, .postcard-wrap, .share-copy, .fan, .promise-item, .closing-inner');
     if ('IntersectionObserver' in window && !REDUCE) {
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
       items.forEach(function (el, i) { el.classList.add('reveal'); if (el.classList.contains('promise-item')) el.style.transitionDelay = (i % 3) * 90 + 'ms'; io.observe(el); });

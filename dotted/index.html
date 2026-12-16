@@ -32,8 +32,8 @@
     <div class="wrap nav-inner">
       <a class="logo" href="#top" aria-label="Dotted"><span class="logo-dot" aria-hidden="true"></span>dotted</a>
       <nav class="nav-links" aria-label="Sections">
-        <a href="#fonti" data-i18n="nav_sources">How it works</a>
         <a href="#passaporto" data-i18n="nav_passport">Passport</a>
+        <a href="#fonti" data-i18n="nav_sources">How it works</a>
         <a href="#viaggi" data-i18n="nav_trips">Trips</a>
         <a href="#amici" data-i18n="nav_friends">Friends</a>
       </nav>
@@ -93,51 +93,6 @@
           </div>
           <p class="caption" data-i18n="tour_hint">Interactive preview · Try the tabs</p>
 
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ Fonti: foto, spostamenti, liste ============ -->
-    <section class="section sources" id="fonti">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 class="display h2" data-i18n="src_title">Years of travel in two minutes.</h2>
-          <p class="lead" data-i18n="src_lead">You don't type anything. Dotted fills the map from your Google Maps Timeline and lists and from the photos in your camera roll.</p>
-        </div>
-
-        <div class="src-grid">
-          <div class="src-tabs" role="tablist" aria-label="Sources" data-src-tabs>
-            <button type="button" role="tab" class="src-tab" data-src="timeline" aria-selected="true">
-              <span class="src-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
-              <span class="src-text">
-                <b data-i18n="src1_t">Your Google Maps Timeline</b>
-                <span data-i18n="src1_d">Google Maps remembers where you've been. Export your Timeline, open it in Dotted and every place away from home becomes a dot. The file stays on your phone.</span>
-              </span>
-              <span class="src-bar" aria-hidden="true"><i></i></span>
-            </button>
-            <button type="button" role="tab" class="src-tab" data-src="list" aria-selected="false">
-              <span class="src-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4Z"/></svg></span>
-              <span class="src-text">
-                <b data-i18n="src2_t">Your Google Maps lists</b>
-                <span data-i18n="src2_d">Restaurants, beaches, the places from that Lisbon trip: a saved list becomes a trip in one tap. When the list changes, refresh the trip and your edits stay.</span>
-              </span>
-              <span class="src-bar" aria-hidden="true"><i></i></span>
-            </button>
-            <button type="button" role="tab" class="src-tab" data-src="photos" aria-selected="false">
-              <span class="src-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 4.5-4.5 3 3 3.5-3.5L20 17"/></svg></span>
-              <span class="src-text">
-                <b data-i18n="src3_t">The photos in your camera roll</b>
-                <span data-i18n="src3_d">Dotted only reads where and when you took your photos, and finds your trips, cities and stops. Your photos stay on your phone.</span>
-              </span>
-              <span class="src-bar" aria-hidden="true"><i></i></span>
-            </button>
-          </div>
-
-          <div class="src-stage" data-src-stage>
-            <canvas class="src-map" aria-hidden="true"></canvas>
-            <div class="src-panel" data-src-panel aria-hidden="true"></div>
-            <div class="src-result" data-src-result aria-live="polite"></div>
-          </div>
         </div>
       </div>
     </section>
@@ -214,12 +169,60 @@
       </div>
     </section>
 
+    <!-- ============ Importazione ============ -->
+    <section class="section sources" id="fonti">
+      <div class="wrap src-grid">
+        <div class="src-copy">
+          <h2 class="display h2" id="src-title" data-i18n="src_title">How does your map take shape?</h2>
+          <div class="src-tabs" role="group" aria-labelledby="src-title">
+            <button type="button" class="src-tab" data-src="photos" aria-pressed="true">
+              <span class="src-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 4.5-4.5 3 3 3.5-3.5L20 17"/></svg></span>
+              <span data-i18n="src3_t">Photos</span>
+            </button>
+            <button type="button" class="src-tab" data-src="list" aria-pressed="false">
+              <span class="src-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4Z"/></svg></span>
+              <span data-i18n="src2_t">Lists</span>
+            </button>
+            <button type="button" class="src-tab" data-src="timeline" aria-pressed="false">
+              <span class="src-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
+              <span data-i18n="src1_t">Timeline</span>
+            </button>
+          </div>
+          <div class="src-descriptions" aria-live="polite">
+            <p data-i18n="src3_d">Dotted finds trips using the dates and locations of your photos. Tap a photo to find it on the map.</p>
+            <p data-i18n="src2_d" aria-hidden="true">Turn a saved Google Maps list into a trip. Pick a stop to see where it fits along the route.</p>
+            <p data-i18n="src1_d" aria-hidden="true">Import your Google Maps Timeline. Slide through the years to watch the places you visited appear.</p>
+          </div>
+        </div>
+        <div class="src-stage" data-src-stage>
+          <canvas class="src-map" aria-hidden="true"></canvas>
+          <span class="map-tag" aria-hidden="true"></span>
+          <div class="src-controls">
+            <div class="prints" data-example="photos">
+              <button type="button" data-place="lisbon"><img src="assets/places/lisbon.svg" alt="" width="160" height="140" loading="lazy"><span data-i18n="place_lisbon">Lisbon</span></button>
+              <button type="button" data-place="paris"><img src="assets/places/paris.svg" alt="" width="160" height="140" loading="lazy"><span data-i18n="place_paris">Paris</span></button>
+              <button type="button" data-place="sicily"><img src="assets/places/sicily.svg" alt="" width="160" height="140" loading="lazy"><span data-i18n="place_sicily">Sicily</span></button>
+            </div>
+            <div data-example="list" hidden>
+              <p data-i18n="src_list_title">Portugal on the road</p>
+              <div class="list-stops"></div>
+            </div>
+            <label data-example="timeline" hidden>
+              <span data-year></span>
+              <input type="range" min="2016" max="2025" value="2025" data-i18n-attr="aria-label:src_years" aria-label="Year">
+            </label>
+          </div>
+          <p class="src-result" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ Viaggi giorno per giorno ============ -->
     <section class="section trips" id="viaggi">
       <div class="wrap">
         <div class="section-head">
-          <h2 class="display h2" data-i18n="trip_title">Relive every day.</h2>
-          <p class="lead" data-i18n="trip_lead">Every trip has its day-by-day itinerary, with places and times. A story for each day, ready to post.</p>
+          <h2 class="display h2" data-i18n="trip_title">Five days in Portugal.</h2>
+          <p class="lead" data-i18n="trip_lead">Pick a day to explore the stops, from Lisbon to the Douro Valley.</p>
         </div>
 
         <div class="trip-card" data-trip>
@@ -228,10 +231,7 @@
             <div class="trip-legend"><span class="trip-swatch" aria-hidden="true"></span><span data-i18n="trip_name">Portugal on the road</span></div>
           </div>
           <div class="trip-side">
-            <div class="trip-head">
-              <h3 class="trip-name" data-i18n="trip_name">Portugal on the road</h3>
-              <p class="trip-meta" data-trip-meta></p>
-            </div>
+            <p class="trip-meta" aria-live="polite" data-trip-meta></p>
             <div class="day-chips" role="tablist" aria-label="Days" data-day-chips></div>
             <ol class="day-list" data-day-list></ol>
           </div>
@@ -244,7 +244,7 @@
             </div>
           </figure>
         </div>
-        <p class="caption caption--center" data-i18n="trip_caption">A sample trip. In the app, the places come from your photos, your lists or your Timeline.</p>
+        <p class="caption caption--center" data-i18n="trip_caption">Your itinerary comes from your photos, saved lists or Google Maps Timeline.</p>
       </div>
     </section>
 
@@ -253,11 +253,11 @@
       <div class="wrap friends-grid">
         <div class="friends-copy">
           <h2 class="display h2" data-i18n="fr_title">Travel with friends.</h2>
-          <p class="lead" data-i18n="fr_lead">Invite friends with a link and plan the trip together: everyone adds places and days, and every place counts in everyone's passport.</p>
+          <p class="lead" data-i18n="fr_lead">Invite friends with a link. Everyone can add stops to the trip and collect stamps in their own passport.</p>
           <ul class="ticks">
-            <li data-i18n="fr_1">See the places you've been together on one map.</li>
-            <li data-i18n="fr_2">Your photos stay yours: everyone only sees their own.</li>
-            <li data-i18n="fr_3">Friends see your places as approximate points, without names, dates or photos.</li>
+            <li data-i18n="fr_1">See which places you visited together.</li>
+            <li data-i18n="fr_2">Only you can see your photos.</li>
+            <li data-i18n="fr_3">Friends see approximate locations, without place names or dates.</li>
           </ul>
         </div>
 
@@ -300,8 +300,8 @@
     <section class="section share" id="condividi">
       <div class="wrap share-grid">
         <div class="share-copy">
-          <h2 class="display h2" data-i18n="sh_title">Your map, ready to share.</h2>
-          <p class="lead" data-i18n="sh_lead">Every trip becomes an image worth posting: story, portrait, square, landscape or a sticker to put over one of your photos. Pick the style and colors, show countries, cities, UNESCO sites, parks and peaks.</p>
+          <h2 class="display h2" data-i18n="sh_title">Share your map.</h2>
+          <p class="lead" data-i18n="sh_lead">Pick a format to preview your map as a story, a post or a sticker for your photos.</p>
           <div class="chips" role="tablist" aria-label="Formats" data-share-chips>
             <button type="button" role="tab" data-share="0" aria-selected="true" data-i18n="sh_story">Story</button>
             <button type="button" role="tab" data-share="1" aria-selected="false" data-i18n="sh_square">Square</button>

@@ -633,112 +633,87 @@
     ['Cascais', -9.421, 38.697], ['Óbidos', -9.157, 39.36], ['Nazaré', -9.071, 39.602], ['Coimbra', -8.426, 40.207],
     ['Livraria Lello', -8.615, 41.147], ['Pinhão', -7.546, 41.19], ['Évora', -7.909, 38.571], ['Praia da Marinha', -8.413, 37.09]
   ];
-  var PHOTOS = [
-    ['#7FA9C9', 37.5, 15.09, 0, '12/08/23'], ['#D7B98E', 37.07, 15.29, 0, '14/08/23'], ['#8DB0A0', 37.85, 15.29, 0, '17/08/23'],
-    ['#A5A1B8', 48.86, 2.35, 1, '27/12/23'], ['#C8A07A', 48.8, 2.12, 1, '28/12/23'], ['#B9C3CF', 48.886, 2.343, 1, '30/12/23'],
-    ['#E2B06F', 38.71, -9.14, 2, '01/05/24'], ['#9CC1C0', 38.69, -9.21, 2, '02/05/24'], ['#B7C59A', 38.8, -9.39, 2, '04/05/24']
+  // Ogni stampa riunisce tre scatti dello stesso viaggio.
+  var PRINTS = [
+    { key: 'lisbon', color: '#B54020', points: [[-9.14, 38.71], [-9.21, 38.69], [-9.39, 38.8]] },
+    { key: 'paris', color: '#5257B0', points: [[2.35, 48.86], [2.12, 48.8], [2.343, 48.886]] },
+    { key: 'sicily', color: '#23644F', points: [[15.09, 37.5], [15.29, 37.07], [15.29, 37.85]] }
   ];
-  var TRIP_INKS = ['#C04A26', '#457AAF', '#238579'];
 
   function initSources() {
     var stage = $('[data-src-stage]'); if (!stage || !WORLD.length) return;
-    var cv = $('.src-map', stage), ctx = cv.getContext('2d'), panel = $('[data-src-panel]'), res = $('[data-src-result]');
-    var tabs = $$('[data-src]'), order = ['timeline', 'list', 'photos'];
-    var CAMS = {
-      timeline: { lon: 18, lat: 26, span: 250 },
-      list: { lon: -8.35, lat: 39.3, span: 6.2 },
-      photos: { lon: -9.2, lat: 43.5, span: 41 }
-    };
-    var cam = Object.assign({}, CAMS.timeline), dots = [], camAnim = null, cur = null, timers = [], auto = true, visible = false, progT0 = 0, progDur = 1, run = null;
-    function later(fn, ms) { timers.push(setTimeout(fn, REDUCE ? 0 : ms)); }
-    function clear() { timers.forEach(clearTimeout); timers = []; if (run) { run.stop = true; run = null; } }
-    function moveCam(to, dur) {
-      var from = Object.assign({}, cam), t0 = now(); dur = REDUCE ? 1 : dur;
-      camAnim = function (t) {
-        var k = clamp((t - t0) / dur, 0, 1), e = easeInOut(k);
-        cam.lon = lerp(from.lon, to.lon, e); cam.lat = lerp(from.lat, to.lat, e);
-        cam.span = Math.exp(lerp(Math.log(from.span), Math.log(to.span), e));
-        if (k >= 1) camAnim = null;
-      };
-    }
-    function draw(t) {
-      var s = sizeCanvas(cv);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      var P = drawFlat(ctx, s.w, s.h, cam, { grat: 'rgba(47,95,90,0.14)', gratStep: cam.span > 60 ? 15 : cam.span > 15 ? 5 : 1, lw: DPR * 0.9 });
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      var r = s.cw < 500 ? 5.5 : 6.5;
-      dots.forEach(function (d) {
-        var age = t - d.born; if (age < 0) return;
-        var x = P.x(d.lon) / DPR, y = P.y(d.lat) / DPR, sc = REDUCE ? 1 : easeOut(clamp(age / 380, 0, 1));
-        if (!REDUCE && age < 800) { ctx.beginPath(); ctx.arc(x, y, r + age / 800 * 20, 0, TAU); ctx.strokeStyle = d.color; ctx.globalAlpha = (1 - age / 800) * 0.5; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; }
-        drawDot(ctx, x, y, r, d.color, sc);
-      });
-      // la barra di avanzamento della scheda
-      var bar = cur && $('[data-src="' + cur + '"] .src-bar i');
-      if (bar) bar.style.transform = 'scaleX(' + clamp((t - progT0) / progDur, 0, 1) + ')';
-    }
-    (function loop() {
-      var t = now();
-      if (visible) { if (camAnim) camAnim(t); draw(t); }
-      requestAnimationFrame(loop);
-    })();
-    onVisible(stage, function (v) { visible = v; if (v && !cur) select('timeline'); }, { threshold: 0.25 });
+    var cv = $('.src-map', stage), ctx = cv.getContext('2d'), result = $('.src-result', stage);
+    var tabs = $$('[data-src]'), descriptions = $$('.src-descriptions p');
+    var photos = $$('[data-place]', stage), year = $('input', stage);
+    var source = 'photos', photo = 0, stop = 1;
+    var stops = [2, 6, 8];
+    var places = $('.list-stops', stage), tag = $('.map-tag', stage);
+    stops.forEach(function (index, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = LIST[index][0];
+      b.addEventListener('click', function () { stop = i; render(); });
+      places.appendChild(b);
+    });
 
-    function result(text) { res.textContent = text; res.classList.add('is-on'); }
-    function select(name, byUser) {
-      if (byUser) auto = false;
-      clear(); cur = name; dots = []; res.classList.remove('is-on');
-      tabs.forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-src') === name)); var i = $('.src-bar i', b); if (i) i.style.transform = 'scaleX(0)'; });
-      moveCam(CAMS[name], 1300);
-      var t = L(), dur = 0;
-      panel.className = 'src-panel src-panel--' + name;
-      if (name === 'timeline') {
-        panel.innerHTML = '<div class="sp-file"><div class="sp-file-row"><span class="sp-file-ico">JSON</span><span><b>' + t.src_file + '</b><small>' + t.src_file_sub + '</small></span></div>' +
-          '<div class="sp-year"><b data-y>2016</b><span>' + t.src_years + '</span></div><div class="sp-track"><i data-tr></i></div></div>';
-        var yEl = $('[data-y]', panel), tr = $('[data-tr]', panel), y0 = 2016, y1 = 2025;
-        later(function () {
-          TIMELINE.forEach(function (p) { p.done = false; });
-          run = animate(4200, function (k) {
-            var y = Math.floor(lerp(y0, y1 + 0.999, k)); yEl.textContent = Math.min(y, y1); tr.style.width = (k * 100) + '%';
-            TIMELINE.forEach(function (p) { if (p[0] <= y && !p.done) { p.done = true; dots.push({ lon: p[1], lat: p[2], color: C.terracotta, born: now() }); } });
-          }, function () {
-            var cs = new Set(); TIMELINE.forEach(function (p) { var c = countryNear(p[1], p[2]); if (c) cs.add(c.code); });
-            result(fmt(t.src_res_timeline, { p: TIMELINE.length, c: cs.size, y0: y0, y1: y1 }));
-          });
-        }, 900);
-        dur = 900 + 4200 + 2600;
-      } else if (name === 'list') {
-        panel.innerHTML = '<div class="gl-card"><div class="gl-head"><i><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4Z"/></svg></i><span><b>' + t.src_list_title + '</b><small>' + fmt(t.src_list_sub, { n: LIST.length }) + '</small></span></div>' +
-          LIST.slice(0, 7).map(function (p) { return '<div class="gl-row">' + esc(p[0]) + '</div>'; }).join('') + '</div>';
-        var rows = $$('.gl-row', panel);
-        LIST.forEach(function (p, i) {
-          later(function () {
-            if (rows[i]) rows[i].classList.add('is-on');
-            dots.push({ lon: p[1], lat: p[2], color: C.terracotta, born: now() });
-          }, 1100 + i * 330);
-        });
-        later(function () { result(fmt(t.src_res_list, { n: LIST.length })); }, 1100 + LIST.length * 330 + 200);
-        dur = 1100 + LIST.length * 330 + 2800;
+    function render() {
+      var t = L(), s = sizeCanvas(cv), w = s.cw, h = s.ch;
+      if (!w || !h) return;
+      var points, cam, label, active, color = C.terracotta;
+      if (source === 'photos') {
+        var item = PRINTS[photo];
+        points = PRINTS.map(function (p) { return p.points[0]; });
+        active = photo; color = item.color; label = t['place_' + item.key];
+        cam = { lon: 3, lat: 42.8, span: Math.max(26, 22 * w / h) };
+        photos.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === photo)); });
+        result.textContent = fmt(t.src_res_photos, { n: PRINTS.reduce(function (n, p) { return n + p.points.length; }, 0) });
+      } else if (source === 'list') {
+        points = LIST.map(function (p) { return p.slice(1); });
+        active = stops[stop]; label = LIST[active][0]; color = '#23644F';
+        cam = { lon: -8.6, lat: 39.4, span: 6.8 * w / h };
+        $$('button', places).forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === stop)); });
+        result.textContent = fmt(t.src_res_list, { n: points.length });
       } else {
-        panel.innerHTML = '<div class="ph-grid">' + PHOTOS.map(function (p) {
-          return '<div class="ph-tile" style="--c:' + p[0] + '"><span class="meta">' + p[4] + '<br>' + p[1].toFixed(2) + '°, ' + p[2].toFixed(2) + '°</span></div>';
-        }).join('') + '</div><span class="ph-label">' + t.src_photo_only + '</span>';
-        var grid = $('.ph-grid', panel), tiles = $$('.ph-tile', panel), lab = $('.ph-label', panel);
-        later(function () { grid.classList.add('is-reading'); lab.classList.add('is-on'); }, 1300);
-        PHOTOS.forEach(function (p, i) {
-          later(function () {
-            if (tiles[i]) tiles[i].classList.add('is-gone');
-            dots.push({ lon: p[2], lat: p[1], color: TRIP_INKS[p[3]], born: now() });
-          }, 2700 + i * 260);
-        });
-        later(function () { result(t.src_res_photos); }, 2700 + PHOTOS.length * 260 + 300);
-        dur = 2700 + PHOTOS.length * 260 + 3000;
+        points = TIMELINE.filter(function (p) { return p[0] <= +year.value; }).map(function (p) { return p.slice(1); });
+        var codes = new Set(points.map(function (p) { return countryNear(p[0], p[1]); }).filter(Boolean));
+        cam = { lon: 39, lat: 18, span: Math.max(255, 131 * w / h) };
+        $('[data-year]', stage).textContent = year.value === year.min ? year.value : year.min + ' – ' + year.value;
+        result.textContent = fmt(t.src_res_timeline, { p: points.length, c: plural(codes.size, t.n_country) });
       }
-      progT0 = now(); progDur = REDUCE ? 1 : dur;
-      later(function () { if (auto && visible) select(order[(order.indexOf(name) + 1) % order.length]); }, dur);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      var P = drawFlat(ctx, w, h, cam, { sea: '#a9ccc6', land: '#faf0dc', border: '#afa18c', lw: .8,
+        grat: 'rgba(47,95,90,.09)', gratStep: source === 'timeline' ? 30 : source === 'photos' ? 5 : 1 });
+      points.forEach(function (p, i) {
+        if (i !== active) drawDot(ctx, P.x(p[0]), P.y(p[1]), source === 'timeline' ? 4 : 5, source === 'photos' ? PRINTS[i].color : color);
+      });
+      if (label) {
+        var x = P.x(points[active][0]), y = P.y(points[active][1]);
+        drawDot(ctx, x, y, 9, color);
+        tag.textContent = label;
+        tag.style.background = color;
+        var edge = tag.offsetWidth / 2 + 8;
+        tag.style.left = clamp(x, edge, w - edge) + 'px';
+        tag.style.top = (y < 58 ? y + 34 : y - 34) + 'px';
+      }
     }
-    tabs.forEach(function (b) { b.addEventListener('click', function () { select(b.getAttribute('data-src'), true); }); });
-    document.addEventListener('langchange', function () { if (cur) select(cur); });
+
+    function select(name) {
+      source = name;
+      tabs.forEach(function (b, i) {
+        var selected = b.dataset.src === name;
+        b.setAttribute('aria-pressed', String(selected));
+        descriptions[i].setAttribute('aria-hidden', String(!selected));
+      });
+      $$('[data-example]', stage).forEach(function (el) { el.hidden = el.dataset.example !== name; });
+      tag.hidden = name === 'timeline';
+      render();
+    }
+    tabs.forEach(function (b) { b.addEventListener('click', function () { select(b.dataset.src); }); });
+    photos.forEach(function (b, i) { b.addEventListener('click', function () { photo = i; render(); }); });
+    year.addEventListener('input', render);
+    document.addEventListener('langchange', render);
+    if ('ResizeObserver' in window) new ResizeObserver(render).observe(cv);
+    else window.addEventListener('resize', render);
+    select(source);
   }
 
   /* =================================================================== home nel telefono */
@@ -1133,9 +1108,9 @@
     var card = $('[data-trip]'); if (!card || !WORLD.length) return;
     var cv = $('[data-trip-canvas]'), ctx = cv.getContext('2d'), chips = $('[data-day-chips]'), listEl = $('[data-day-list]');
     var scv = $('[data-story-canvas]'), sctx = scv.getContext('2d');
-    var all = [].concat.apply([], TRIP_DAYS), day = -1, cam = null, camAnim = null, prog = 1, progT0 = 0, visible = false;
-    function target(w, h) { return fitCam(day < 0 ? all : TRIP_DAYS[day], w, h, day < 0 ? 1.5 : 2.6, day < 0 ? 2 : 0.35); }
-    function renderMap(c, x, w, h, camv, opts) {
+    var all = [].concat.apply([], TRIP_DAYS), day = -1, prog = 1, progT0 = 0, visible = false;
+    function renderMap(x, w, h, opts) {
+      var camv = fitCam(all, w, h, 1.5, 2.8);
       x.setTransform(1, 0, 0, 1, 0, 0);
       var P = drawFlat(x, w, h, camv, { lw: DPR * 1, land: '#F4EAD7' });
       x.setTransform(1, 0, 0, 1, 0, 0);
@@ -1160,60 +1135,66 @@
         drawDot(x, P.x(f.p[0]), P.y(f.p[1]), (on ? 7 : 5) * s, on ? TRIP_COLOR : '#8DB9B2');
       });
       if (opts.labels) {
-        var t = L(), names = t.days;
-        x.font = '600 ' + (12 * s) + 'px Figtree, system-ui, sans-serif';
         TRIP_DAYS.forEach(function (d, di) {
-          if (opts.day >= 0 && di !== opts.day) return;
-          d.forEach(function (p, pi) {
-            var label = (names[di].s[pi] || '').split(' · ')[1]; if (!label) return;
-            if (opts.day < 0 && pi > 0) return;
-            if (opts.day < 0) label = names[di].t;
-            var px = P.x(p[0]) + 12 * s, py = P.y(p[1]) + 4 * s;
-            x.lineWidth = 4 * s; x.strokeStyle = 'rgba(244,234,215,.95)'; x.strokeText(label, px, py);
-            x.fillStyle = C.ink; x.fillText(label, px, py);
-          });
+          var p = d[0], selected = opts.day === di;
+          var label = L().days[di].t;
+          x.font = (selected ? '700 ' : '600 ') + (selected ? 14 : 12) * s + 'px Figtree, system-ui, sans-serif';
+          var width = x.measureText(label).width;
+          var left = di === 1;
+          var px = P.x(p[0]) + (left ? -width - 13 * s : 13 * s);
+          var py = P.y(p[1]) + (left ? -7 : di === 4 ? 17 : 6) * s;
+          if (selected) {
+            x.beginPath(); x.arc(P.x(p[0]), P.y(p[1]), 12 * s, 0, TAU);
+            x.fillStyle = 'rgba(35,133,121,.25)'; x.fill();
+          }
+          px = clamp(px, 6 * s, w - width - 6 * s);
+          x.lineWidth = 4 * s; x.strokeStyle = '#F4EAD7'; x.strokeText(label, px, py);
+          x.fillStyle = selected ? '#145d51' : C.ink; x.fillText(label, px, py);
         });
       }
     }
     function frame() {
       if (!visible) return;
       var s = sizeCanvas(cv), t = now();
-      if (!cam) cam = target(s.w, s.h);
-      if (camAnim) camAnim(t);
-      prog = clamp((t - progT0) / 2200, 0, 1);
-      renderMap(cv, ctx, s.w, s.h, cam, { day: day, prog: REDUCE ? 1 : easeInOut(prog), scale: DPR, labels: true });
-      var ss = sizeCanvas(scv);
-      renderMap(scv, sctx, ss.w, ss.h, fitCam(day < 0 ? all : TRIP_DAYS[day], ss.w, ss.h, day < 0 ? 1.4 : 3, day < 0 ? 2 : 0.4), { day: day, prog: 1, scale: DPR * 0.7 });
-      if (camAnim || prog < 1) requestAnimationFrame(frame);
+      prog = REDUCE ? 1 : clamp((t - progT0) / 1400, 0, 1);
+      renderMap(ctx, s.w, s.h, { day: day, prog: easeInOut(prog), scale: DPR, labels: true });
+      if (scv.clientWidth) {
+        var ss = sizeCanvas(scv);
+        renderMap(sctx, ss.w, ss.h, { day: day, prog: 1, scale: DPR * 0.7 });
+      }
+      if (prog < 1) requestAnimationFrame(frame);
     }
     function pick(d) {
       day = d;
-      var s = sizeCanvas(cv), to = target(s.w, s.h), from = cam ? Object.assign({}, cam) : to, t0 = now();
-      camAnim = function (t) {
-        var k = clamp((t - t0) / (REDUCE ? 1 : 1100), 0, 1), e = easeInOut(k);
-        cam = { lon: lerp(from.lon, to.lon, e), lat: lerp(from.lat, to.lat, e), span: Math.exp(lerp(Math.log(from.span), Math.log(to.span), e)) };
-        if (k >= 1) camAnim = null;
-      };
+      if (visible) progT0 = now() - 1400;
       $$('button', chips).forEach(function (b) { b.setAttribute('aria-selected', String(+b.getAttribute('data-day') === d)); });
       renderList();
       requestAnimationFrame(frame);
     }
     function renderList() {
       var t = L(), it = lang() === 'it';
+      $('[data-trip-meta]').textContent = day < 0 ? fmt(t.trip_meta, { d: TRIP_DAYS.length, p: all.length, r: 5 }) : fmt(t.trip_day, { n: day + 1 }) + ' · ' + t.days[day].t;
       var days = day < 0 ? t.days.map(function (x, i) { return i; }) : [day];
       listEl.innerHTML = days.map(function (di, n) {
         var dd = t.days[di];
-        if (day < 0) return '<li style="--i:' + n + '"><span class="dn">' + (di + 1) + '</span><span><b>' + esc(dd.t) + '</b><small>' + esc(dd.s.map(function (x) { return x.split(' · ')[1]; }).join(' · ')) + '</small></span></li>';
+        if (day < 0) return '<li style="--i:' + n + '"><button type="button" class="day-link" data-pick="' + di + '"><span class="dn">' + (di + 1) + '</span><span><b>' + esc(dd.t) + '</b><small>' + esc(dd.s.map(function (x) { return x.split(' · ')[1]; }).join(' · ')) + '</small></span></button></li>';
         return dd.s.map(function (x, k) { var p = x.split(' · '); return '<li style="--i:' + k + '"><span class="dn">' + (k + 1) + '</span><span><b>' + esc(p[1]) + '</b><small>' + esc(p[0]) + '</small></span></li>'; }).join('');
       }).join('');
+      $$('[data-pick]', listEl).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var d = +b.dataset.pick;
+          pick(d);
+          $('[data-day="' + d + '"]', chips).focus({ preventScroll: true });
+        });
+      });
       $('[data-story-title]').textContent = day < 0 ? t.trip_name : fmt(t.trip_day, { n: day + 1 }) + ' · ' + t.days[day].t;
       var np = day < 0 ? all.length : TRIP_DAYS[day].length;
       $('[data-story-sub]').textContent = plural(np, t.n_place) + (it ? ' · maggio 2025' : ' · May 2025');
     }
     function build() {
       var t = L();
-      chips.innerHTML = '<button type="button" role="tab" data-day="-1">' + t.trip_all + '</button>' + TRIP_DAYS.map(function (_, i) { return '<button type="button" role="tab" data-day="' + i + '">' + fmt(t.trip_day, { n: i + 1 }) + '</button>'; }).join('');
-      $('[data-trip-meta]').textContent = fmt(t.trip_meta, { d: TRIP_DAYS.length, p: all.length, r: 5 });
+      chips.innerHTML = '<button type="button" role="tab" data-day="-1">' + t.trip_all + '</button>' + TRIP_DAYS.map(function (_, i) { return '<button type="button" role="tab" data-day="' + i + '" aria-label="' + fmt(t.trip_day, { n: i + 1 }) + '">' + (i + 1) + '</button>'; }).join('');
+
       $$('button', chips).forEach(function (b) { b.addEventListener('click', function () { pick(+b.getAttribute('data-day')); }); });
       pick(day);
     }
@@ -1221,7 +1202,8 @@
       var was = visible; visible = v;
       if (v && !was) { if (!progT0) progT0 = now(); requestAnimationFrame(frame); }
     }, { threshold: 0.2 });
-    window.addEventListener('resize', function () { cam = null; requestAnimationFrame(frame); });
+    if ('ResizeObserver' in window) new ResizeObserver(function () { if (visible) frame(); }).observe(cv);
+    else window.addEventListener('resize', frame);
     build();
     document.addEventListener('langchange', build);
   }
@@ -1309,7 +1291,7 @@
           links.forEach(function (l) { if (l.getAttribute('href') === '#' + e.target.id) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
         });
       }, { rootMargin: '-45% 0px -50% 0px' });
-      ['top', 'fonti', 'home', 'passaporto', 'viaggi', 'amici', 'condividi', 'scarica'].forEach(function (id) { var el = document.getElementById(id); if (el) spy.observe(el); });
+      ['top', 'home', 'passaporto', 'fonti', 'viaggi', 'amici', 'condividi', 'scarica'].forEach(function (id) { var el = document.getElementById(id); if (el) spy.observe(el); });
     }
     // comparsa allo scroll, una volta
     var items = $$('.section-head, .src-grid, .home-copy, .hero-stage, .pp-grid, .trip-card, .friends-copy, .postcard-wrap, .share-copy, .fan, .promise-item, .closing-inner');

@@ -73,7 +73,7 @@ window.TB_I18N = {
     cl_sub: 'Open Dotted and watch your map fill up.',
     cl_sub_n: 'You put {n} on the globe up there. Dotted finds all the others for you.',
     footer_by: 'An app by <a href="../">Tanabytes</a>',
-    contact: 'Contact', privacy: 'Privacy policy',
+    contact: 'Contact', privacy: 'Privacy policy', terms: 'Terms of use',
 
     /* testi usati dallo script */
     store_ios_top: 'Download on the', store_ios: 'App Store',
@@ -195,7 +195,7 @@ window.TB_I18N = {
     cl_sub: 'Apri Dotted e guarda la tua mappa riempirsi.',
     cl_sub_n: 'Sul globo qui sopra ne hai messi {n}. Tutti gli altri Dotted li trova da solo.',
     footer_by: 'Un’app di <a href="../">Tanabytes</a>',
-    contact: 'Contatti', privacy: 'Privacy',
+    contact: 'Contatti', privacy: 'Privacy', terms: 'Termini d’uso',
 
     store_ios_top: 'Scarica su', store_ios: 'App Store',
     store_play_top: 'Disponibile su', store_play: 'Google Play',

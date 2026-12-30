@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-lang-key="dotted_lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dotted – Terms of Use</title>
+  <link rel="canonical" href="https://tanabytes.it/dotted/terms">
+  <meta name="theme-color" content="#F3E9D8">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Gli stessi colori di index.html */
+    :root {
+      --paper: #F3E9D8;
+      --surface: #FBF6EC;
+      --ink: #2A1E17;
+      --ink-2: #6E5E52;
+      --line: rgba(42, 30, 23, 0.14);
+      --terracotta: #C04A26;
+      --display: "Caprasimo", Georgia, serif;
+      --ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --gutter: clamp(16px, 4vw, 40px);
+      --ease: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { background: var(--paper); color: var(--ink); font-family: var(--ui); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    h1, h2, p, ul { margin: 0; padding: 0; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid var(--terracotta); outline-offset: 3px; border-radius: 10px; }
+    .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 var(--gutter); }
+
+    .logo { display: inline-flex; align-items: center; gap: 0.42em; font-family: var(--display); font-size: 30px; line-height: 1; text-decoration: none; color: var(--ink); }
+    .logo-dot { width: 0.47em; height: 0.47em; border-radius: 50%; background: var(--terracotta); box-shadow: 0 0 0 0.17em rgba(192, 74, 38, 0.22); }
+
+    .topbar { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 16px; }
+    .seg { display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(42, 30, 23, 0.08); }
+    .seg button {
+      border: 0; background: transparent; cursor: pointer;
+      min-width: 42px; height: 34px; padding: 0 12px; border-radius: 999px;
+      font-size: 14px; font-weight: 600; color: var(--ink-2);
+      transition: background 0.25s var(--ease), color 0.25s var(--ease);
+    }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+
+    .doc { padding: 40px 0 24px; }
+    .back {
+      display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+      background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 2px var(--line);
+      margin-bottom: 28px; text-decoration: none;
+    }
+    .back svg { width: 22px; height: 22px; }
+    .doc h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1.05; }
+    .kicker { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-2); }
+    .sheet { margin-top: 32px; display: flex; flex-direction: column; gap: 16px; }
+    .block { background: var(--surface); border-radius: 26px; padding: 26px 28px; box-shadow: inset 0 0 0 2px var(--line); }
+    .block h2 { font-family: var(--display); font-weight: 400; font-size: 1.3rem; line-height: 1.2; margin-bottom: 10px; }
+    .block .txt { color: var(--ink-2); font-size: 16px; line-height: 1.6; }
+    .block .txt:empty, .block h2:empty { display: none; }
+    .block ul, .block ol { margin: 10px 0; padding-left: 1.2em; }
+    .block li { margin: 6px 0; }
+    .block a { color: var(--terracotta); font-weight: 600; }
+    .block strong { color: var(--ink); }
+
+    .footer { padding: 32px 0 44px; }
+    .footer-inner { display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: center; justify-content: space-between; border-top: 2px solid var(--line); padding-top: 28px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; }
+    .footer-links a { color: var(--ink-2); text-decoration: none; }
+    .footer-links a:hover { color: var(--ink); }
+    .footer-by { font-size: 15px; color: var(--ink-2); }
+    .footer-by a { color: var(--terracotta); font-weight: 700; text-decoration: none; }
+
+    @media (max-width: 560px) {
+      .topbar-inner { height: 64px; }
+      .logo { font-size: 26px; }
+      .block { padding: 22px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="./" aria-label="Dotted"><span class="logo-dot" aria-hidden="true"></span>dotted</a>
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang-set="it">IT</button>
+        <button type="button" data-lang-set="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="doc">
+    <div class="wrap">
+      <a class="back" href="./" aria-label="Dotted"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+      <h1 data-i18n="terms_title">Terms of Use</h1>
+      <span class="kicker" data-i18n="terms_date">Last updated: December 30, 2026</span>
+
+      <div class="sheet">
+        <section class="block"><h2 data-i18n="terms_1_t">1. About these terms</h2><div class="txt" data-i18n="terms_1_d">These terms apply to the <strong>Dotted</strong> app, made by <strong>Tanabytes</strong>. By creating an account or using Dotted you accept them. How we handle your data is explained in the <a href="privacy">Privacy Policy</a>.</div></section>
+        <section class="block"><h2 data-i18n="terms_2_t">2. Your account</h2><div class="txt" data-i18n="terms_2_d">Dotted needs an account to sync your places. Use an email address that belongs to you and keep your password to yourself. Dotted is not intended for people under 14.</div></section>
+        <section class="block"><h2 data-i18n="terms_3_t">3. Your content</h2><div class="txt" data-i18n="terms_3_d">Your places, trips, notes and images remain yours. You only allow us to store them, sync them and show them to the people you choose to share them with, so that the app can work.</div></section>
+        <section class="block"><h2 data-i18n="terms_4_t">4. Friends and shared trips</h2><div class="txt" data-i18n="terms_4_d">Be kind to the people you travel with. We do not tolerate offensive content or abusive behavior. In names, trips and notes that others can see, you may not use:<ul><li>insults, threats, harassment or hate speech;</li><li>sexual, violent or illegal content;</li><li>other people's identity or private information without their permission;</li><li>spam or deceptive messages.</li></ul>You can <strong>report</strong> or <strong>block</strong> a person from their page in Dotted. We review reports and may remove content or close the accounts of people who break these rules.</div></section>
+        <section class="block"><h2 data-i18n="terms_5_t">5. Fair use of the service</h2><div class="txt" data-i18n="terms_5_d">Do not try to access other people's accounts, bypass the app's limits, overload our servers or collect data from Dotted automatically without our permission.</div></section>
+        <section class="block"><h2 data-i18n="terms_6_t">6. Maps and place information</h2><div class="txt" data-i18n="terms_6_d">Maps, names and borders come from third parties and may contain mistakes. Dotted is for remembering and planning trips: do not rely on it for navigation, safety, or entry and visa requirements.</div></section>
+        <section class="block"><h2 data-i18n="terms_7_t">7. The service</h2><div class="txt" data-i18n="terms_7_d">We work to keep Dotted available and reliable, but we cannot guarantee that it will always work without interruptions or errors. We may change, add or remove features. Keep a copy of anything you cannot afford to lose. Nothing in these terms limits the rights the law gives you as a consumer or our liability where the law does not allow it to be limited.</div></section>
+        <section class="block"><h2 data-i18n="terms_8_t">8. App stores</h2><div class="txt" data-i18n="terms_8_d">If you download Dotted from the App Store or Google Play, the terms of that store also apply. On Apple devices, Apple's <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">standard license agreement</a> applies too.</div></section>
+        <section class="block"><h2 data-i18n="terms_9_t">9. Leaving Dotted</h2><div class="txt" data-i18n="terms_9_d">You can stop using Dotted and <a href="delete-account">delete your account</a> at any time.</div></section>
+        <section class="block"><h2 data-i18n="terms_10_t">10. Changes and contact</h2><div class="txt" data-i18n="terms_10_d">We may update these terms if the app or the law changes. We will publish the new version on this page with a new date. For any question, write to <a href="mailto:appdotted@gmail.com">appdotted@gmail.com</a>.</div></section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p class="footer-by" data-i18n="footer_by">An app by <a href="../">Tanabytes</a></p>
+      <nav class="footer-links">
+        <a href="./">Dotted</a>
+        <a href="mailto:appdotted@gmail.com" data-i18n="contact">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/terms-text.js"></script>
+  <script src="../lang/i18n.js"></script>
+</body>
+</html>

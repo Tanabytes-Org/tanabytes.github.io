@@ -1,0 +1,51 @@
+/* Informativa, termini ed eliminazione dell'account: colori, raggi e caratteri della landing. */
+@font-face { font-family: Caprasimo; src: url(fonts/caprasimo-regular.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Figtree; font-weight: 500; src: url(fonts/figtree-medium.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Figtree; font-weight: 700; src: url(fonts/figtree-bold.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Capra di riserva"; src: local("Georgia Bold"), local("Georgia-Bold"), local("Noto Serif Bold"); ascent-override: 92%; descent-override: 23%; line-gap-override: 0%; }
+@font-face { font-family: "Fig di riserva"; src: local("Arial"), local("Roboto"); size-adjust: 102%; ascent-override: 93%; descent-override: 24.5%; line-gap-override: 0%; }
+
+:root {
+  --paper: #FAF7F2; --surface: #FFF; --ink: #2A1E17; --ink-2: #6E5E52; --cream: #F3E9D8; --light: #FFF8EE;
+  --terracotta: #C04A26; --terracotta-text: #A83E1E;
+  --display: Caprasimo, "Capra di riserva", Georgia, serif;
+  --gutter: clamp(20px, 5vw, 40px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 1.0625rem/1.6 Figtree, "Fig di riserva", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+a { color: inherit; text-underline-offset: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 12px; }
+::selection { background: var(--ink); color: var(--cream); }
+.wrap { width: 100%; max-width: 780px; margin: 0 auto; padding: 0 var(--gutter); }
+
+.topbar { background: var(--terracotta); color: var(--light); }
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 80px; }
+.logo { display: inline-flex; align-items: center; gap: .4em; font: 1.75rem/1 var(--display); letter-spacing: -.01em; text-decoration: none; }
+.logo-dot { width: .46em; height: .46em; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 .17em rgba(255, 248, 238, .28); }
+.seg { display: flex; font-size: .9375rem; }
+.seg button { min-width: 44px; height: 44px; border-radius: 14px; }
+.seg [aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+
+.doc { padding-bottom: 56px; }
+/* il titolo prosegue il colore pieno della testata */
+.doc > .wrap { position: relative; padding-top: 8px; }
+.doc > .wrap::before { content: ""; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; height: 300px; transform: translateX(-50%); background: var(--terracotta); }
+.back { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 0 24px; border-radius: 50%; background: rgba(255, 248, 238, .16); color: var(--light); }
+.back svg { width: 22px; height: 22px; }
+.doc h1 { font: 400 clamp(2.25rem, 7vw, 3.5rem)/1.04 var(--display); letter-spacing: -.018em; color: var(--cream); text-wrap: balance; }
+.kicker { display: block; margin-top: 12px; color: var(--light); }
+.sheet { display: grid; gap: 40px; margin-top: 32px; padding: 36px clamp(20px, 5vw, 44px) 44px; border-radius: 28px; background: var(--surface); box-shadow: 0 12px 36px rgba(42, 20, 8, .1); }
+.block h2 { margin-bottom: 10px; font: 400 1.375rem/1.2 var(--display); letter-spacing: -.01em; }
+.block .txt { color: var(--ink-2); max-width: 68ch; }
+.block ul, .block ol { margin: 10px 0; padding-left: 1.25em; }
+.block li { margin: 6px 0; }
+.block a { color: var(--terracotta-text); font-weight: 700; }
+.block strong { color: var(--ink); font-weight: 700; }
+
+.footer { background: var(--ink); color: #D9C9B4; padding: 28px 0 calc(36px + env(safe-area-inset-bottom)); }
+.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.footer a { display: inline-block; padding: 10px 0; }

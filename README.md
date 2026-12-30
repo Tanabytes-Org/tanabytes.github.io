@@ -15,7 +15,7 @@ At Tanabytes, we believe that software should not only work flawlessly but also 
 
 Over 3,000 phrases in 17 topics, 32 themes with their own typeface, a home screen widget, a gentle daily reminder and a streak to keep. In Italian and English.
 
-### [Dotted](https://tanabytes.github.io/dotted/)
+### [Dotted](https://tanabytes.it/dotted/)
 *A dot for every place you love.*
 
 From your photos or a Google Maps list to a map with a dot for every place, ready to share as a story, sticker or poster. Plus a passport with every place you've been.
@@ -26,7 +26,7 @@ From your photos or a Google Maps list to a map with a dot for every place, read
 
 - `index.html` + `images/` – studio home page
 - `daygood/` – Daygood landing page and `privacy.html` (linked from the store listing)
-- `dotted/` – Dotted landing page
+- `dotted/` – Dotted landing page (screens from the app in `assets/app/`), privacy, terms, account deletion and invite pages
 - `lang/i18n.js` – tiny Italian/English switcher shared by the landing pages
 - `home/` – redirect kept for old links
 

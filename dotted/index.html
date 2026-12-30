@@ -1,372 +1,580 @@
 <!doctype html>
-<html lang="en" data-lang-key="dotted_lang">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Dotted – Your world, one dot at a time</title>
   <meta name="description" content="Every place you've ever been, on one map. Dotted fills it from your Google Maps Timeline and lists and from your photos, then turns it into a passport to flip through and a map to share.">
-  <link rel="canonical" href="https://tanabytes.github.io/dotted/">
-  <meta name="theme-color" content="#C9B493">
+  <link rel="canonical" href="https://tanabytes.it/dotted/">
+  <meta name="theme-color" content="#C04A26">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/app-icon.png">
   <meta name="apple-itunes-app" content="app-id=6822489474">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://tanabytes.github.io/dotted/">
+  <meta property="og:url" content="https://tanabytes.it/dotted/">
   <meta property="og:title" content="Dotted – Your world, one dot at a time">
   <meta property="og:description" content="From your photos, your Google Maps Timeline and lists to a passport and a map to share.">
-  <meta property="og:image" content="https://tanabytes.github.io/dotted/assets/og.jpg">
+  <meta property="og:image" content="https://tanabytes.it/dotted/assets/social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Roboto+Slab:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="preload" href="assets/data/world.js" as="script">
-  <link rel="stylesheet" href="assets/dotted.css">
+  <!-- Lingua e piattaforma prima di tutto il resto: decidono quali catture dell'app scaricare.
+       img(): riempie src e srcset di un'immagine con data-shot. data-plat: l'app ha controlli diversi su
+       iPhone e Android; chi arriva da un telefono vede il suo, dal computer si vedono tutti e due. -->
+  <script>
+    (function (h) {
+      var l, ua = navigator.userAgent;
+      try { l = localStorage.getItem('dotted_lang'); } catch (e) {}
+      if (l !== 'it' && l !== 'en') l = (navigator.language || 'en').slice(0, 2).toLowerCase() === 'it' ? 'it' : 'en';
+      var os = /Android/i.test(ua) ? 'and' : /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'ios' : '';
+      h.lang = l;
+      h.className = 'js wait ' + (os ? 'os-' + os : 'desk');
+      window.dotted = {
+        os: os,
+        url: function (el, w) {
+          var p = el.getAttribute('data-plat');
+          return 'assets/app/' + h.lang + '-' + (p ? (os || p) + '-' : '') + el.getAttribute('data-shot') + (w ? '-' + w : '') + '.avif';
+        },
+        img: function (el) {
+          var ws = (el.getAttribute('data-w') || '560,860').split(',');
+          el.srcset = ws.map(function (w) { return dotted.url(el, w) + ' ' + w + 'w'; }).join(', ');
+          el.src = dotted.url(el, ws[0]);
+        }
+      };
+    })(document.documentElement);
+  </script>
+
+  <link rel="preload" href="assets/fonts/caprasimo-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/figtree-medium.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Lo stile sta qui dentro: la prima schermata si disegna con una sola richiesta.
+       Colori, raggi e caratteri dell'app: mobile/lib/ui/design_tokens.dart. -->
+  <style>
+    @font-face { font-family: Caprasimo; src: url(assets/fonts/caprasimo-regular.woff2) format("woff2"); font-display: swap; }
+    @font-face { font-family: Figtree; font-weight: 500; src: url(assets/fonts/figtree-medium.woff2) format("woff2"); font-display: swap; }
+    @font-face { font-family: Figtree; font-weight: 700; src: url(assets/fonts/figtree-bold.woff2) format("woff2"); font-display: swap; }
+    /* caratteri di sistema con le misure di quelli veri: quando arrivano, niente si sposta */
+    @font-face { font-family: "Capra di riserva"; src: local("Georgia Bold"), local("Georgia-Bold"), local("Noto Serif Bold"); ascent-override: 92%; descent-override: 23%; line-gap-override: 0%; }
+    @font-face { font-family: "Fig di riserva"; src: local("Arial"), local("Roboto"); size-adjust: 102%; ascent-override: 93%; descent-override: 24.5%; line-gap-override: 0%; }
+
+    :root {
+      --paper: #FAF7F2; --surface: #FFF; --cream: #F3E9D8; --light: #FFF8EE; --ink: #2A1E17; --ink-2: #6E5E52;
+      --terracotta: #C04A26; --terracotta-text: #A83E1E;
+      --display: Caprasimo, "Capra di riserva", Georgia, serif;
+      --ui: Figtree, "Fig di riserva", system-ui, sans-serif;
+      --gutter: clamp(20px, 5vw, 56px);
+      --out: cubic-bezier(.16, 1, .3, 1);
+      --shadow: 0 18px 44px rgba(42, 20, 8, .28), 0 4px 10px rgba(42, 20, 8, .16);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body { margin: 0; background: var(--ink); color: var(--ink); font: 500 1.0625rem/1.5 var(--ui); -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, p, ul { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    img, video { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+    :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 12px; }
+    ::selection { background: var(--ink); color: var(--cream); }
+    /* finché non arriva la traduzione, chi legge in italiano non vede passare l'inglese */
+    .wait:lang(it) [data-i18n] { visibility: hidden; }
+
+    .skip { position: absolute; left: 16px; top: -80px; z-index: 30; background: var(--ink); color: var(--cream); padding: 12px 20px; border-radius: 14px; }
+    .skip:focus { top: 16px; }
+    .wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+
+    /* ---------- testata ---------- */
+    .nav { position: absolute; inset: 0 0 auto; z-index: 10; color: var(--light); }
+    .nav-in { display: flex; align-items: center; gap: 32px; height: 80px; }
+    .logo { display: inline-flex; align-items: center; gap: .4em; font: 1.75rem/1 var(--display); letter-spacing: -.01em; text-decoration: none; }
+    .logo i { width: .46em; height: .46em; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 .17em rgba(255, 248, 238, .28); }
+    .links { display: none; gap: 28px; margin-left: auto; }
+    .links a { text-decoration: none; padding: 12px 0; }
+    .links a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+    .seg { display: flex; margin-left: auto; margin-right: 134px; font-size: .9375rem; }
+    .seg button { min-width: 44px; height: 44px; border-radius: 14px; }
+    .seg [aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+    /* resta sempre a portata di mano */
+    .cta { position: fixed; z-index: 20; top: calc(18px + env(safe-area-inset-top)); right: max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))); display: grid; place-items: center; height: 44px; padding: 0 20px; border-radius: 14px; background: var(--ink); color: var(--light); font-weight: 700; font-size: 1rem; text-decoration: none; box-shadow: 0 0 0 1px rgba(255, 248, 238, .14); }
+
+    @media (max-width: 639px) {
+      .nav-in { gap: 8px; } .nav .logo { font-size: min(1.5rem, 26px); }
+      .seg { margin-right: 108px; font-size: min(.9375rem, 18px); } .cta { padding: 0 14px; font-size: min(1rem, 18px); }
+    }
+
+    /* ---------- sezioni a colore pieno ---------- */
+    .band { position: relative; overflow: clip; padding: clamp(72px, 9vw, 120px) 0; }
+    .grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; justify-items: center; text-align: center; }
+    .copy { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; gap: 20px; justify-items: center; max-width: 560px; }
+    h1, h2 { font: 400 clamp(min(2.5rem, 15vw), 11.4vw, 4rem)/1.02 var(--display); letter-spacing: -.018em; text-wrap: balance; }
+    h2 { font-size: clamp(min(2.25rem, 15vw), 10vw, 3.75rem); }
+    h1, h2, h3, .lead { overflow-wrap: anywhere; }
+    .lead { font-size: 1.1875rem; line-height: 1.45; text-wrap: pretty; max-width: 34em; }
+    .hero { background: var(--terracotta); color: var(--cream); }
+    .hero .lead, .hero .note { color: var(--light); }
+    .passport { background: #1F3A2B; color: #F4E3BF; }
+    .sources { background: #E9D7B9; }
+    .trips { background: #A9CCD0; color: #173F47; }
+    .friends { background: #3E6F78; color: var(--light); }
+    .share { background: #F0B13F; }
+    .facts { background: var(--paper); }
+    .closing { background: var(--terracotta); color: var(--cream); padding-bottom: 0; }
+    /* la strada a puntini che attraversa le schede degli store */
+    .route { position: absolute; left: 50%; width: max(100%, 1600px); transform: translateX(-50%); bottom: var(--rb, 40px); height: 150px; fill: none; stroke: currentColor; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 0 22; opacity: .5; pointer-events: none; }
+
+    /* ---------- pulsanti ---------- */
+    .stores { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .store { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 18px 6px 16px; border-radius: 14px; background: var(--ink); color: var(--light); text-decoration: none; text-align: left; transition: transform .25s var(--out); }
+    .store svg { width: 24px; height: 24px; flex: none; }
+    .store small { display: block; font-size: .75rem; line-height: 1.2; }
+    .store b { display: block; font-size: 1.125rem; line-height: 1.15; white-space: nowrap; }
+    .os-and .store--play { order: -1; }
+    @media (hover: hover) { .store:hover { transform: translateY(-2px); } }
+    .store:active, .cta:active, .pill button:active, .round:active { transform: scale(.97); }
+    /* il selettore dell'app: binario velato, scelta bianca */
+    .pill { display: inline-flex; flex-wrap: wrap; justify-content: center; max-width: 100%; padding: 4px; border-radius: 28px; background: rgba(42, 30, 23, .12); }
+    .pill button { min-height: 44px; padding: 0 18px; border-radius: 99px; font-size: 1rem; white-space: nowrap; transition: background-color .2s; }
+    .pill [aria-pressed="true"] { background: var(--surface); color: var(--ink); font-weight: 700; box-shadow: 0 2px 8px rgba(42, 20, 8, .16); }
+    .round { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 248, 238, .14); }
+    .round svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .round:disabled { opacity: .4; cursor: default; }
+
+    /* ---------- telefoni: catture vere, cornice compresa nell'immagine ---------- */
+    .phone { position: relative; width: var(--w, min(300px, 78vw)); aspect-ratio: 860 / 1820; border-radius: calc(var(--w, min(300px, 78vw)) * .15); box-shadow: var(--shadow); }
+    .phone[data-and], .os-and .phone { border-radius: calc(var(--w, min(300px, 78vw)) * .105); }
+    .os-ios .phone { border-radius: calc(var(--w, min(300px, 78vw)) * .15); }
+    .phone img { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .35s; }
+    .phone img[data-off], .phone .pop[data-off] { opacity: 0; }
+    /* la scheda scelta esce dallo schermo, come nelle immagini degli store: copre la sua copia sotto */
+    .phone .pop { left: 50%; top: var(--at); right: auto; bottom: auto; width: 103%; max-width: none; height: auto; transform: translate(-50%, -50%) rotate(-1.6deg); filter: drop-shadow(0 12px 18px rgba(42, 20, 8, .26)); }
+    #giorni { --at: 74.6%; } .os-and #giorni { --at: 73.5%; }
+    #mondo { --at: 62.2%; } .os-ios #mondo { --at: 63.3%; }
+
+    /* ---------- apertura: il globo esce dal telefono, il foglio gli sta davanti ---------- */
+    .hero { padding: 88px 0 0; }
+    .hero .grid { gap: 24px; }
+    .hero .copy { gap: 16px; }
+    .hero .lead { max-width: 24em; font-size: 1.0625rem; }
+    .stage { --w: min(76vw, 316px); --g: 1.2; position: relative; width: var(--w); aspect-ratio: 860 / 1820; margin: 0 auto -44px; container-type: inline-size; }
+    .stage .screen { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .stage .case { position: absolute; inset: 0; border-radius: 15cqw; box-shadow: var(--shadow); }
+    .os-and .stage .case { border-radius: 10.5cqw; }
+    .globe { position: absolute; left: 50%; top: calc((.954 - .7 * var(--g)) * 100cqw); width: calc(var(--g) * 100cqw); height: calc(var(--g) * 100cqw); max-width: none; margin-left: calc(var(--g) * -50cqw); border-radius: 50%; background: #8FBDC2; box-shadow: 0 0 5cqw 1.2cqw rgba(255, 246, 228, .62), 0 7cqw 16cqw rgba(60, 18, 4, .42); }
+    /* foglio: la stessa immagine del telefono, ritagliata sul suo contorno */
+    .stage .sheet { clip-path: inset(45.1% 4.13% 1.95% round 6.92cqw); }
+    .os-and .stage .sheet { clip-path: inset(43.97% 4.13% 4.4% round 6.92cqw); }
+    .stage .under { position: absolute; inset: 45.1% 4.13% 1.95%; border-radius: 6.92cqw; box-shadow: 0 -2cqw 8cqw rgba(42, 20, 8, .28); }
+    .os-and .stage .under { inset: 43.97% 4.13% 4.4%; }
+    .thing { display: none; position: absolute; }
+    .thing img { width: 100%; height: auto; border-radius: 6px; box-shadow: var(--shadow); }
+
+    /* ---------- passaporto ---------- */
+    .reader { display: grid; gap: 24px; justify-items: center; }
+    .book { --bw: min(86vw, 420px); position: relative; width: var(--bw); height: calc(var(--bw) * 1.4202); perspective: 1800px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+    .spread, .cover { position: absolute; inset: 0; transition: transform .7s var(--out), opacity .3s; }
+    .spread { transform-style: preserve-3d; }
+    .closed .spread { transform: rotate(90deg) scale(.7); opacity: 0; }
+    .cover { inset: 0 4%; height: auto; aspect-ratio: 1146 / 1646; margin: auto; }
+    .cover::before { content: ""; position: absolute; inset: .3% -1.2% -.4% 2%; border-radius: 3.6% / 2.6%; background: linear-gradient(90deg, #E7DBC5, #CFC0A5); box-shadow: 0 24px 56px rgba(0, 0, 0, .4); }
+    .cover img { position: relative; width: 100%; height: 100%; }
+    .book:not(.closed) .cover { transform: rotate(-90deg) scale(.7); opacity: 0; }
+    .half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: #F5ECDD; backface-visibility: hidden; }
+    .half img { position: absolute; left: 0; width: 100%; height: 200%; max-width: none; }
+    .up { top: 0; border-radius: 10px 10px 0 0; } .up img { top: 0; }
+    .down { bottom: 0; border-radius: 0 0 10px 10px; } .down img { bottom: 0; }
+    .spread::before { content: ""; position: absolute; inset: 0; border-radius: 10px; box-shadow: 0 24px 56px rgba(0, 0, 0, .4); }
+    .leaf { position: absolute; left: 0; right: 0; top: 50%; height: 50%; transform-origin: 50% 0; transform-style: preserve-3d; }
+    .leaf .half { height: 100%; top: 0; bottom: auto; }
+    .leaf .up { transform: rotateX(180deg); }
+    .turn { display: flex; align-items: center; gap: 16px; }
+    .turn .open { min-height: 48px; padding: 0 22px; border-radius: 14px; background: #F4E3BF; color: #1F3A2B; font-weight: 700; }
+    .turn output { min-width: 9ch; text-align: center; font-variant-numeric: tabular-nums; }
+
+    /* ---------- da dove arrivano i posti: le righe colorate dell'app ---------- */
+    .rows { display: grid; gap: 12px; width: 100%; text-align: left; }
+    .rows li { border-radius: 22px; padding: 16px 20px; }
+    .rows b { display: block; font-size: 1.125rem; }
+    .rows .foto { background: #EADFF0; } .rows .liste { background: #FBE6B5; } .rows .crono { background: #D7E8EA; }
+    .film { position: relative; width: min(100%, 420px); }
+    .film video { position: relative; width: 100%; height: auto; aspect-ratio: 608 / 988; -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 4%, #000 95%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 4%, #000 95%, transparent); mask-composite: intersect; }
+    .again { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); min-height: 44px; padding: 0 20px; border-radius: 14px; background: var(--ink); color: var(--light); font-weight: 700; }
+
+    /* ---------- viaggi, amici ---------- */
+    .show { display: grid; gap: 28px; justify-items: center; }
+    .ticks { display: grid; gap: 12px; text-align: left; }
+    .ticks li { display: grid; grid-template-columns: 12px 1fr; gap: 14px; }
+    .ticks li::before { content: ""; width: 12px; height: 12px; margin-top: .42em; border-radius: 50%; background: #F2C6B4; }
+
+    /* ---------- poster ---------- */
+    .fan { --cw: min(58vw, 290px); position: relative; width: 100%; max-width: 620px; height: calc(var(--cw) * 1.775 + 40px); }
+    .fan[hidden] { display: none; }
+    .card { position: absolute; left: 50%; top: 16px; width: var(--cw); margin-left: calc(var(--cw) / -2); border-radius: 10px; transition: transform .6s var(--out); }
+    .card img { width: 100%; height: auto; border-radius: 10px; box-shadow: var(--shadow); }
+    .card[data-at="0"] { z-index: 3; transform: rotate(-1.2deg); }
+    .card[data-at="1"] { z-index: 1; transform: translate(33%, 3%) rotate(6deg) scale(.86); }
+    .card[data-at="2"] { z-index: 2; transform: translate(-33%, 3%) rotate(-6deg) scale(.86); }
+
+    /* ---------- fatti ---------- */
+    .stamps { width: min(100%, 520px); height: auto; transform: rotate(-3deg); filter: drop-shadow(0 14px 22px rgba(42, 20, 8, .2)); }
+    .facts ul { display: grid; gap: 28px; text-align: left; }
+    .facts h3 { font: 400 1.5rem/1.15 var(--display); letter-spacing: -.01em; margin-bottom: 6px; }
+    .facts p { color: var(--ink-2); }
+
+    /* ---------- chiusura ---------- */
+    .closing .copy { margin: 0 auto; text-align: center; max-width: 760px; }
+    .dome { width: min(92vw, 860px); height: calc(min(92vw, 860px) * .6); margin: 56px auto 0; overflow: clip; overflow-clip-margin: 60px; clip-path: inset(-80px -80px 0); }
+    .dome img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; background: #8FBDC2; box-shadow: 0 0 40px 10px rgba(255, 246, 228, .55); }
+
+    .footer { background: var(--ink); color: #D9C9B4; padding: 32px 0 calc(40px + env(safe-area-inset-bottom)); }
+    .footer .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+    .footer .logo { font-size: 1.5rem; color: var(--cream); }
+    .footer nav { display: flex; flex-wrap: wrap; gap: 0 24px; }
+    .footer a { display: inline-block; padding: 10px 0; text-underline-offset: 4px; }
+    .footer a.logo { display: inline-flex; padding: 0; }
+
+    @media (min-width: 640px) {
+      .stage { --w: 340px; }
+      .phone { --w: 330px; }
+    }
+    @media (min-width: 960px) {
+      .links { display: flex; }
+      .seg { margin-left: 0; }
+      .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; justify-items: start; text-align: left; }
+      .copy { justify-items: start; gap: 24px; max-width: 520px; }
+      .grid > :not(.copy) { justify-self: center; }
+      .flip > .copy { order: 1; }
+      .stores { justify-content: flex-start; }
+      .closing .copy { justify-items: center; } .closing .stores { justify-content: center; }
+      h1 { font-size: clamp(3.25rem, 5.6vw, 5.125rem); }
+      h2 { font-size: clamp(3rem, 4.6vw, 4.25rem); }
+      .hero { padding-top: 104px; }
+      .hero .grid { gap: 32px; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); }
+      .hero .copy { gap: 24px; max-width: none; padding-bottom: 72px; }
+      .hero .lead { font-size: 1.25rem; max-width: 22em; }
+      .stage { --w: clamp(320px, 27vw, 384px); --g: 1.5; margin: 24px auto -64px; }
+      .phone { --w: 380px; }
+      .book { --bw: 480px; }
+      .film { width: 480px; }
+      .fan { --cw: 320px; }
+      .closing .copy { max-width: 900px; }
+    }
+    /* dal globo escono le cose che l'app fa: solo dove c'è spazio */
+    @media (min-width: 1120px) {
+      .thing { display: block; }
+      .thing.a { width: 42cqw; left: -45cqw; top: 112cqw; --r: -8deg; --x: 40%; --y: -20%; }
+      .thing.b { width: 44cqw; left: 100cqw; top: 106cqw; z-index: 1; --r: 6deg; --x: -18%; --y: 14%; }
+      .thing { transform: rotate(var(--r)); }
+      @media (max-width: 1399px) { .thing.b { width: 38cqw; left: 98cqw; } }
+      @media (prefers-reduced-motion: no-preference) {
+        .thing { animation: out .9s .25s var(--out) backwards; }
+        .thing.b { animation-delay: .37s; }
+        @keyframes out { from { opacity: 0; transform: translate(var(--x), var(--y)) rotate(0) scale(.7); } }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+    }
+  </style>
+  <noscript><style>img[data-shot], .half, video, .card, .pill, .turn, .again, .cover, .seg { display: none; } .closed .spread { transform: none; opacity: 1; } .book { height: auto; } .spread { position: relative; } noscript img { height: auto; } .phone noscript img, .stage noscript .screen { height: 100%; }</style></noscript>
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
-  <!-- ============ Barra ============ -->
-  <header class="nav" data-nav>
-    <div class="wrap nav-inner">
-      <a class="logo" href="#top" aria-label="Dotted"><span class="logo-dot" aria-hidden="true"></span>dotted</a>
-      <nav class="nav-links" aria-label="Sections">
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="logo" href="#top" aria-label="Dotted"><i aria-hidden="true"></i>dotted</a>
+      <nav class="links" aria-label="Sections" data-i18n-attr="aria-label:nav_label">
         <a href="#passaporto" data-i18n="nav_passport">Passport</a>
         <a href="#fonti" data-i18n="nav_sources">How it works</a>
         <a href="#viaggi" data-i18n="nav_trips">Trips</a>
         <a href="#amici" data-i18n="nav_friends">Friends</a>
       </nav>
-      <div class="nav-actions">
-        <div class="seg" role="group" aria-label="Language">
-          <button type="button" data-lang-set="it" aria-pressed="false">IT</button>
-          <button type="button" data-lang-set="en" aria-pressed="false">EN</button>
-        </div>
-        <a class="btn btn--ink btn--sm" href="#scarica" data-smart-store data-i18n="nav_cta">Download</a>
+      <div class="seg" role="group" aria-label="Language" data-i18n-attr="aria-label:lang_label">
+        <button type="button" data-lang-set="it" aria-pressed="false" aria-label="Italiano">IT</button>
+        <button type="button" data-lang-set="en" aria-pressed="false" aria-label="English">EN</button>
       </div>
     </div>
   </header>
+  <a class="cta" href="#scarica" data-smart-store data-i18n="nav_cta">Download</a>
 
   <main id="main">
 
-    <!-- ============ Anteprima dell’app ============ -->
-    <section class="hero" id="top">
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <h1 class="display hero-title" data-i18n="hero_title">Your travels on one map.</h1>
-          <p class="lead hero-lead" data-i18n="hero_lead">Dotted turns your photos and Google Maps data into a map of places you’ve visited and a passport full of stamps.</p>
-          <button type="button" class="tour" data-tour><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L20 12 7 20Z"/></svg><span data-i18n="home_caption">Play a trip through Portugal</span></button>
-          <div class="stores" data-stores></div>
-          <p class="hero-note" data-i18n="hero_note">For iPhone, iPad and Android.</p>
+    <!-- ============ Apertura ============ -->
+    <section class="band hero" id="top">
+      <svg class="route" viewBox="0 0 1600 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="--rb:24px"><path id="strada" d="M-20 60C180 150 380 150 620 90S1060 0 1240 50 1500 130 1640 80"/></svg>
+      <div class="wrap grid">
+        <div class="copy">
+          <h1 data-i18n="hero_title">Every place<br>you’ve been.</h1>
+          <p class="lead" data-i18n="hero_lead">Dotted turns your photos and Google Maps data into a map of places you’ve visited and a passport full of stamps.</p>
+          <div class="stores">
+            <a class="store" href="https://apps.apple.com/app/id6822489474">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path id="mela" fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.800.8-3.500.8-.7 0-1.800-.8-3-.8-1.500 0-3 .9-3.800 2.300-1.600 2.800-.4 7 1.200 9.200.8 1.100 1.700 2.400 2.900 2.300 1.200 0 1.600-.7 3-.7s1.800.7 3 .7c1.300 0 2-1.100 2.800-2.200.9-1.300 1.200-2.500 1.300-2.600 0 0-2.500-.9-2.500-3.700ZM14.100 5.800c.6-.8 1.100-1.900.9-2.900-.9 0-2 .6-2.700 1.400-.6.7-1.100 1.800-1 2.800 1 .1 2.100-.5 2.800-1.300Z"/></svg>
+              <span><small data-i18n="store_ios_top">Download on the</small><b>App Store</b></span>
+            </a>
+            <a class="store store--play" href="https://play.google.com/store/apps/details?id=com.tanabytes.dotted">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><g id="play"><path fill="#00A0FF" d="M3.6 2.3 13.4 12l-9.8 9.7c-.2-.2-.3-.6-.3-1V3.300c0-.4.1-.8.3-1Z"/><path fill="#00D26A" d="M16.700 8.700 13.400 12 3.600 2.300c.4-.3 1-.4 1.600-.1l11.500 6.500Z"/><path fill="#FF3A44" d="m16.700 15.300-11.500 6.500c-.6.3-1.200.2-1.600-.1l9.800-9.700 3.300 3.300Z"/><path fill="#FFC400" d="M20.300 10.700c.9.5.9 2.100 0 2.600l-3.600 2-3.300-3.300 3.300-3.300 3.600 2Z"/></g></svg>
+              <span><small data-i18n="store_play_top">Get it on</small><b>Google Play</b></span>
+            </a>
+          </div>
         </div>
 
-        <div class="phone-wrap">
-          <div class="phone" data-phone>
-            <div class="phone-screen">
-              <div class="ph-globe" data-phone-globe></div>
-              <div class="ph-status" aria-hidden="true">9:41<svg viewBox="0 0 55 12"><path d="M0 10V8h2v2zm4 0V6h2v4zm4 0V4h2v6zm4 0V2h2v8zM18 4Q25-2 32 4L25 11Z"/><rect x="36" y="1" width="17" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="38" y="3" width="13" height="6" rx="1"/></svg></div>
-              <div class="ph-top">
-                <span class="logo logo--sm"><span class="logo-dot" aria-hidden="true"></span>dotted</span>
-                <span class="ph-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span>
-              </div>
-              <div class="ph-sheet" data-sheet>
-                <div class="ph-grab" data-sheet-grab><i></i></div>
-                <div class="ph-pages" data-sheet-pages></div>
-              </div>
-              <div class="ph-bar">
-                <div class="ph-tabs" role="tablist" aria-label="Dotted" data-ph-tabs>
-                  <span class="ph-lens" aria-hidden="true"></span>
-                  <button type="button" role="tab" data-ph-tab="passport" aria-selected="true">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16.5h6"/></svg><span data-i18n="tab_passport">Passport</span>
-                  </button>
-                  <button type="button" role="tab" data-ph-tab="trips" aria-selected="false">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.5V6.5h17v2a2.5 2.5 0 0 0 0 5v2h-17v-2a2.5 2.5 0 0 0 0-5Z"/><path d="M14 7v2m0 2v2m0 2v2" stroke-dasharray="0"/></svg><span data-i18n="tab_trips">Trips</span>
-                  </button>
-                  <button type="button" role="tab" data-ph-tab="friends" aria-selected="false">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M15.5 5.5a3.2 3.2 0 0 1 0 6.2M17.5 14.2a6 6 0 0 1 3.5 5.3"/></svg><span data-i18n="tab_friends">Friends</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-            <div class="route-label" data-route hidden></div>
-            <span class="phone-island" aria-hidden="true"></span>
-          </div>
-          <p class="caption" data-i18n="tour_hint">Interactive preview · Try the tabs</p>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ Globo di prova ============ -->
-    <section class="section home" id="home">
-      <div class="wrap home-grid">
-        <div class="home-copy">
-          <h2 class="display h2" data-i18n="home_title">Where have you been?</h2>
-          <p class="lead" data-i18n="home_lead">Tap a country you’ve visited. Watch it change color and see your passport fill up. Reset the example to start with a blank globe.</p>
-        </div>
-
-        <div class="hero-stage">
-          <div class="globe-shell" data-hero-globe>
-            <div class="globe-shadow" aria-hidden="true"></div>
-            <div class="globe-host" role="img" data-i18n-attr="aria-label:globe_label" aria-label="An interactive globe: tap a place to put a dot on it"></div>
-            <div class="globe-tip" data-globe-tip hidden></div>
-            <div class="stamp-tray" aria-live="polite" data-stamp-tray></div>
-          </div>
-
-          <div class="hero-passport" data-hero-card>
-            <div class="hp-head">
-              <span class="hp-title" data-i18n="hp_title">My passport</span>
-            </div>
-            <div class="hp-stats">
-              <div><b data-count="places">0</b><span data-i18n="u_places">places</span></div>
-              <div><b data-count="countries">0</b><span data-i18n="u_countries">countries</span></div>
-              <div><b data-count="continents">0</b><span data-i18n="u_continents">continents</span></div>
-            </div>
-            <p class="hp-hint"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.5V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v3.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.7-2.3L4.3 15a1.5 1.5 0 0 1 2.2-2l2.5 2.4"/></svg><span data-i18n="hp_hint">Tap the globe where you've been. Drag to spin it.</span></p>
-            <button type="button" class="link-btn hp-reset" data-globe-reset data-i18n="hp_reset">Start from zero</button>
-          </div>
+        <div class="stage">
+          <div class="thing a" aria-hidden="true"><img data-shot="copertina" data-w="320,560" sizes="180px" width="320" height="460" alt="" loading="lazy"></div>
+          <div class="thing b" aria-hidden="true"><img data-shot="c-pt" data-w="320,600" sizes="180px" width="320" height="568" alt="" loading="lazy"></div>
+          <div class="case"></div>
+          <img class="screen" data-shot="home" data-plat="ios" sizes="(min-width:960px) 27vw, (min-width:640px) 340px, 76vw" width="860" height="1820" alt="">
+          <img class="globe" data-shot="globo" data-w="480,760,1100" sizes="(min-width:960px) 41vw, (min-width:640px) 408px, 91vw" width="760" height="760" fetchpriority="high" data-i18n-attr="alt:alt_globe" alt="The Dotted globe: visited countries in orange and a dot on every place">
+          <noscript><img class="screen" src="assets/app/en-ios-home-560.avif" width="560" height="1185" alt=""><img class="globe" src="assets/app/en-globo-760.avif" width="760" height="760" alt="The Dotted globe: visited countries in orange and a dot on every place" style="height:calc(var(--g) * 100cqw)"></noscript>
+          <div class="under"></div>
+          <img class="screen sheet" data-shot="home" data-plat="ios" sizes="(min-width:960px) 27vw, (min-width:640px) 340px, 76vw" width="860" height="1820" data-i18n-attr="alt:alt_home" alt="The passport page in the app, with countries and stamps">
+          <noscript><img class="screen sheet" src="assets/app/en-ios-home-560.avif" width="560" height="1185" alt="The passport page in the app, with countries and stamps"></noscript>
+          <script>document.querySelectorAll('.stage img[data-shot]').forEach(function (i) { dotted.img(i); });</script>
         </div>
       </div>
     </section>
 
     <!-- ============ Passaporto ============ -->
-    <section class="section passport" id="passaporto">
-      <div class="wrap">
-        <div class="section-head section-head--dark">
-          <h2 class="display h2" data-i18n="pp_title">A passport for your travels.</h2>
-          <p class="lead" data-i18n="pp_lead">Open the passport to see your map and stamps. Try changing the cover or signing your name.</p>
+    <section class="band passport" id="passaporto">
+      <div class="wrap grid flip">
+        <div class="copy">
+          <h2 data-i18n="pp_title">A passport that stamps itself.</h2>
+          <p class="lead" data-i18n="pp_lead">Every country, every date, page after page. Turn them.</p>
         </div>
-
-        <div class="pp-grid">
-          <div class="reader" id="libretto">
-            <div class="book-stage" data-book-stage>
-              <div class="book" data-book></div>
+        <div class="reader" id="libretto">
+          <div class="book closed">
+            <div class="spread">
+              <div class="half up"><img alt="" data-top></div>
+              <div class="half down"><img alt="" data-bottom></div>
+              <div class="leaf" hidden><div class="half down"><img alt="" data-front></div><div class="half up"><img alt="" data-back></div></div>
+              <noscript><img src="assets/app/en-p-visa-900.avif" width="900" height="1278" alt="Two pages of the passport: the visa with the world map and the first stamps" loading="lazy" style="position:relative;border-radius:10px"></noscript>
             </div>
-            <div class="book-nav">
-              <button type="button" class="round-btn" data-book-prev aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
-              <button type="button" class="book-count" data-book-count aria-live="polite"></button>
-              <button type="button" class="round-btn" data-book-next aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
-            </div>
-            <p class="studio-hint" data-i18n="studio_hint">Tap below the fold to go forward, above to go back.</p>
+            <div class="cover"><img data-shot="copertina" data-w="560,900" sizes="(min-width:960px) 442px, 79vw" width="560" height="804" loading="lazy" data-i18n-attr="alt:alt_cover" alt="The cover of the Dotted passport"></div>
           </div>
-
-          <aside class="studio" aria-label="Studio">
-            <h3 class="studio-title" data-i18n="studio_title">Make it yours</h3>
-            <p class="studio-sub" data-i18n="studio_sub">Choose a cover and sign the first page.</p>
-
-            <label class="field">
-              <span data-i18n="studio_name">Name on the passport</span>
-              <input type="text" maxlength="24" autocomplete="off" spellcheck="false" data-book-name data-i18n-attr="placeholder:studio_name_ph" placeholder="Sofia Rossi">
-            </label>
-
-            <fieldset class="field">
-              <legend data-i18n="studio_cover">Cover</legend>
-              <div class="swatches" data-book-covers></div>
-            </fieldset>
-
-          </aside>
+          <div class="turn">
+            <button type="button" class="round" data-prev data-i18n-attr="aria-label:prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></button>
+            <button type="button" class="open" data-open data-i18n="pp_open">Open the passport</button>
+            <output data-count hidden aria-live="polite"></output>
+            <button type="button" class="round" data-next data-i18n-attr="aria-label:next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ============ Importazione ============ -->
-    <section class="section sources" id="fonti">
-      <div class="wrap src-grid">
-        <div class="src-copy">
-          <h2 class="display h2" id="src-title" data-i18n="src_title">How does your map take shape?</h2>
-          <div class="src-tabs" role="group" aria-labelledby="src-title">
-            <button type="button" class="src-tab" data-src="photos" aria-pressed="true">
-              <span class="src-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 4.5-4.5 3 3 3.5-3.5L20 17"/></svg></span>
-              <span data-i18n="src3_t">Photos</span>
-            </button>
-            <button type="button" class="src-tab" data-src="list" aria-pressed="false">
-              <span class="src-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4Z"/></svg></span>
-              <span data-i18n="src2_t">Lists</span>
-            </button>
-            <button type="button" class="src-tab" data-src="timeline" aria-pressed="false">
-              <span class="src-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>
-              <span data-i18n="src1_t">Timeline</span>
-            </button>
-          </div>
-          <div class="src-descriptions" aria-live="polite">
-            <p data-i18n="src3_d">Dotted finds trips using the dates and locations of your photos. Tap a photo to find it on the map.</p>
-            <p data-i18n="src2_d" aria-hidden="true">Turn a saved Google Maps list into a trip. Pick a stop to see where it fits along the route.</p>
-            <p data-i18n="src1_d" aria-hidden="true">Import your Google Maps Timeline. Slide through the years to watch the places you visited appear.</p>
-          </div>
+    <!-- ============ Da dove arrivano i posti ============ -->
+    <section class="band sources" id="fonti">
+      <div class="wrap grid">
+        <div class="copy">
+          <h2 data-i18n="src_title">Years of trips, in a few taps.</h2>
+          <ul class="rows">
+            <li class="foto"><b data-i18n="src3_t">Your photos</b><span data-i18n="src3_d">Dotted finds trips from where and when you took them. The photos stay on your phone.</span></li>
+            <li class="liste"><b data-i18n="src2_t">Your Google Maps lists</b><span data-i18n="src2_d">Paste the link of a saved list and it becomes a trip.</span></li>
+            <li class="crono"><b data-i18n="src1_t">Your Google Maps Timeline</b><span data-i18n="src1_d">Import the file and find the places you’ve visited over the years.</span></li>
+          </ul>
         </div>
-        <div class="src-stage" data-src-stage>
-          <canvas class="src-map" aria-hidden="true"></canvas>
-          <span class="map-tag" aria-hidden="true"></span>
-          <div class="src-controls">
-            <div class="prints" data-example="photos">
-              <button type="button" data-place="lisbon"><img src="assets/places/lisbon.svg" alt="" width="160" height="140" loading="lazy"><span data-i18n="place_lisbon">Lisbon</span></button>
-              <button type="button" data-place="paris"><img src="assets/places/paris.svg" alt="" width="160" height="140" loading="lazy"><span data-i18n="place_paris">Paris</span></button>
-              <button type="button" data-place="sicily"><img src="assets/places/sicily.svg" alt="" width="160" height="140" loading="lazy"><span data-i18n="place_sicily">Sicily</span></button>
-            </div>
-            <div data-example="list" hidden>
-              <p data-i18n="src_list_title">Portugal on the road</p>
-              <div class="list-stops"></div>
-            </div>
-            <label data-example="timeline" hidden>
-              <span data-year></span>
-              <input type="range" min="2016" max="2025" value="2025" data-i18n-attr="aria-label:src_years" aria-label="Year">
-            </label>
-          </div>
-          <p class="src-result" aria-live="polite"></p>
+        <div class="film">
+          <video muted playsinline preload="none" width="608" height="988" data-film data-i18n-attr="aria-label:alt_film" aria-label="Photos fly onto the globe, countries light up and the passport counts them"></video>
+          <noscript><img src="assets/app/en-foto-ultimo.avif" width="608" height="988" alt="The globe with visited countries in orange and the passport" loading="lazy"></noscript>
+          <button type="button" class="again" data-again hidden data-i18n="again">Play again</button>
         </div>
       </div>
     </section>
 
     <!-- ============ Viaggi giorno per giorno ============ -->
-    <section class="section trips" id="viaggi">
-      <div class="wrap">
-        <div class="section-head">
-          <h2 class="display h2" data-i18n="trip_title">Five days in Portugal.</h2>
-          <p class="lead" data-i18n="trip_lead">Pick a day to explore the stops, from Lisbon to the Douro Valley.</p>
-        </div>
-
-        <div class="trip-card" data-trip>
-          <div class="trip-map">
-            <canvas aria-hidden="true" data-trip-canvas></canvas>
-            <div class="trip-legend"><span class="trip-swatch" aria-hidden="true"></span><span data-i18n="trip_name">Portugal on the road</span></div>
+    <section class="band trips" id="viaggi">
+      <svg class="route" viewBox="0 0 1600 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="--rb:20px;color:#fff;opacity:.8"><use href="#strada"/></svg>
+      <div class="wrap grid flip">
+        <div class="copy">
+          <h2 data-i18n="trip_title">Relive it, day by day.</h2>
+          <p class="lead" data-i18n="trip_lead">Every stop in order, and the map follows you. Pick a day of this trip around Iceland.</p>
+          <div class="pill" role="group" data-swap="giorni" data-i18n-attr="aria-label:trip_title_plain" aria-label="Trip day">
+            <button type="button" aria-pressed="false" data-i18n="trip_all">Trip</button>
+            <button type="button" aria-pressed="false" data-i18n="trip_d2">Day 2</button>
+            <button type="button" aria-pressed="true" data-i18n="trip_d3">Day 3</button>
           </div>
-          <div class="trip-side">
-            <p class="trip-meta" aria-live="polite" data-trip-meta></p>
-            <div class="day-chips" role="tablist" aria-label="Days" data-day-chips></div>
-            <ol class="day-list" data-day-list></ol>
-          </div>
-          <figure class="day-story" aria-hidden="true">
-            <div class="ds-inner">
-              <span class="ds-brand"><span class="logo-dot"></span>dotted</span>
-              <canvas data-story-canvas></canvas>
-              <b class="ds-title" data-story-title></b>
-              <span class="ds-sub" data-story-sub></span>
-            </div>
-          </figure>
         </div>
-        <p class="caption caption--center" data-i18n="trip_caption">Your itinerary comes from your photos, saved lists or Google Maps Timeline.</p>
+        <div class="phone" id="giorni">
+          <img data-shot="ice" data-plat="ios" data-off sizes="(min-width:960px) 380px, (min-width:640px) 330px, 78vw" width="860" height="1820" data-i18n-attr="alt:alt_ice" alt="The trip in the app: map of Iceland, countries, regions and places">
+          <img data-shot="ice-d2" data-plat="ios" data-off sizes="(min-width:960px) 380px, (min-width:640px) 330px, 78vw" width="860" height="1820" data-i18n-attr="alt:alt_d2" alt="Day 2: Þingvellir, Geysir and Gullfoss, with the map on those stops">
+          <img data-shot="ice-d3" data-plat="ios" sizes="(min-width:960px) 380px, (min-width:640px) 330px, 78vw" width="860" height="1820" loading="lazy" data-i18n-attr="alt:alt_d3" alt="Day 3: Seljalandsfoss, Skógafoss and Reynisfjara, with the map on those stops">
+          <img class="pop" data-for="2" data-shot="giorno" data-w="480,900" sizes="(min-width:960px) 392px, (min-width:640px) 340px, 81vw" width="900" height="617" loading="lazy" alt="">
+          <noscript><img src="assets/app/en-ios-ice-d3-860.avif" width="860" height="1820" loading="lazy" alt="Day 3: Seljalandsfoss, Skógafoss and Reynisfjara, with the map on those stops"></noscript>
+        </div>
       </div>
     </section>
 
     <!-- ============ Amici ============ -->
-    <section class="section friends" id="amici">
-      <div class="wrap friends-grid">
-        <div class="friends-copy">
-          <h2 class="display h2" data-i18n="fr_title">Travel with friends.</h2>
+    <section class="band friends" id="amici">
+      <div class="wrap grid">
+        <div class="copy">
+          <h2 data-i18n="fr_title">Your friends’ world, too.</h2>
           <p class="lead" data-i18n="fr_lead">Invite friends with a link. Everyone can add stops to the trip and collect stamps in their own passport.</p>
           <ul class="ticks">
             <li data-i18n="fr_1">See which places you visited together.</li>
             <li data-i18n="fr_2">Only you can see your photos.</li>
             <li data-i18n="fr_3">Friends see approximate locations, without place names or dates.</li>
           </ul>
+          <div class="pill" role="group" data-swap="mondo" data-i18n-attr="aria-label:nav_friends" aria-label="Friends">
+            <button type="button" aria-pressed="true" data-i18n="fr_all">Your friends</button>
+            <button type="button" aria-pressed="false" data-i18n="fr_leo">Leo’s map</button>
+          </div>
         </div>
-
-        <div class="postcard-wrap">
-          <button type="button" class="postcard" data-postcard aria-pressed="false" data-i18n-attr="aria-label:fr_flip" aria-label="Turn the postcard over">
-            <span class="pc-face pc-front">
-              <span class="pc-kicker" data-i18n="fr_postcard">Postcard</span>
-              <span class="pc-body">
-                <span class="pc-hand" data-i18n="fr_hand">Memories are better together.</span>
-                <span class="pc-right">
-                  <span class="pc-stamp" aria-hidden="true">
-                    <svg viewBox="0 0 80 96"><path class="perf" d="M0 0h80v96H0Z"/><rect x="9" y="9" width="62" height="78" rx="2" fill="#F2C6B4"/><path d="M40 30l3.2 9.8H53l-8 5.8 3 9.6-8-5.8-8 5.8 3-9.6-8-5.8h9.8Z" fill="none" stroke="#2A1E17" stroke-width="2.2" stroke-linejoin="round"/></svg>
-                    <svg class="pc-postmark" viewBox="0 0 80 80"><circle cx="40" cy="40" r="26"/><path d="M-10 30c10-6 20 6 30 0s20 6 30 0 20 6 30 0 20 6 30 0M-10 40c10-6 20 6 30 0s20 6 30 0 20 6 30 0 20 6 30 0M-10 50c10-6 20 6 30 0s20 6 30 0 20 6 30 0 20 6 30 0" transform="translate(-50 0)"/></svg>
-                  </span>
-                  <span class="pc-rows">
-                    <span><b>2</b> <span data-i18n="fr_n_friends">Friends</span></span>
-                    <span><b>3</b> <span data-i18n="fr_n_trips">Trips together</span></span>
-                    <span><b>14</b> <span data-i18n="fr_n_places">Places together</span></span>
-                  </span>
-                </span>
-              </span>
-              <span class="pc-avatars" aria-hidden="true"><i style="--c:#5257B0">AR</i><i style="--c:#245560">MB</i></span>
-              <span class="pc-turn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span>
-            </span>
-            <span class="pc-face pc-back">
-              <canvas data-friends-canvas aria-hidden="true"></canvas>
-              <span class="pc-legend">
-                <span class="lg lg--me" data-i18n="fr_me">You</span>
-                <span class="lg lg--friend" data-i18n="fr_alice">Alice</span>
-                <span class="lg lg--both" data-i18n="fr_both">Together</span>
-              </span>
-            </span>
-          </button>
-          <p class="caption caption--center" data-i18n="fr_caption">Tap the postcard to turn it over.</p>
+        <div class="phone" id="mondo" data-and>
+          <img data-shot="friends" data-plat="and" sizes="(min-width:960px) 380px, (min-width:640px) 330px, 78vw" width="860" height="1820" loading="lazy" data-i18n-attr="alt:alt_friends" alt="The friends page in the app: trips and places in common">
+          <img data-shot="friend" data-plat="and" data-off sizes="(min-width:960px) 380px, (min-width:640px) 330px, 78vw" width="860" height="1820" data-i18n-attr="alt:alt_friend" alt="A friend’s map in the app, with the trips you took together">
+          <img class="pop" data-for="0" data-shot="cartolina" data-w="480,900" sizes="(min-width:960px) 392px, (min-width:640px) 340px, 81vw" width="900" height="434" loading="lazy" alt="">
+          <noscript><img src="assets/app/en-and-friends-860.avif" width="860" height="1820" loading="lazy" alt="The friends page in the app: trips and places in common"></noscript>
         </div>
       </div>
     </section>
 
     <!-- ============ Condividi ============ -->
-    <section class="section share" id="condividi">
-      <div class="wrap share-grid">
-        <div class="share-copy">
-          <h2 class="display h2" data-i18n="sh_title">Share your map.</h2>
-          <p class="lead" data-i18n="sh_lead">Pick a format to preview your map as a story, a post or a sticker for your photos.</p>
-          <div class="chips" role="tablist" aria-label="Formats" data-share-chips>
-            <button type="button" role="tab" data-share="0" aria-selected="true" data-i18n="sh_story">Story</button>
-            <button type="button" role="tab" data-share="1" aria-selected="false" data-i18n="sh_square">Square</button>
-            <button type="button" role="tab" data-share="2" aria-selected="false" data-i18n="sh_landscape">Landscape</button>
-            <button type="button" role="tab" data-share="3" aria-selected="false" data-i18n="sh_sticker">Sticker</button>
+    <section class="band share" id="condividi">
+      <svg class="route" viewBox="0 0 1600 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="--rb:16px;color:#7A3A12;opacity:.4"><use href="#strada" transform="matrix(-1 0 0 1 1600 0)"/></svg>
+      <div class="wrap grid flip">
+        <div class="copy">
+          <h2 data-i18n="sh_title">A poster for every trip.</h2>
+          <p class="lead" data-i18n="sh_lead">Posters, boarding passes and stories, ready to share.</p>
+          <div class="pill" role="group" data-kinds data-i18n-attr="aria-label:sh_label" aria-label="Format">
+            <button type="button" aria-pressed="true" data-i18n="sh_poster">Poster</button>
+            <button type="button" aria-pressed="false" data-i18n="sh_ticket">Boarding pass</button>
           </div>
         </div>
-        <div class="fan" data-fan>
-          <figure class="fan-card" data-kind="story"><img src="assets/shots/story.webp" width="720" height="1280" loading="lazy" decoding="async" data-i18n-attr="alt:alt_story" alt="A 9:16 story: a world map with visited countries and the numbers of the passport"></figure>
-          <figure class="fan-card" data-kind="square"><img src="assets/shots/square-foresta-continent.webp" width="900" height="900" loading="lazy" decoding="async" data-i18n-attr="alt:alt_square" alt="A square map in forest green"></figure>
-          <figure class="fan-card" data-kind="landscape"><img src="assets/shots/landscape-lavanda.webp" width="1400" height="700" loading="lazy" decoding="async" data-i18n-attr="alt:alt_landscape" alt="A landscape world map in lavender"></figure>
-          <figure class="fan-card fan-card--sticker" data-kind="sticker"><img src="assets/shots/sticker.webp" width="646" height="828" loading="lazy" decoding="async" data-i18n-attr="alt:alt_sticker" alt="A transparent map sticker"></figure>
+        <div class="fan">
+          <button type="button" class="card" data-at="0"><img data-shot="c-jp" data-w="320,600" sizes="(min-width:960px) 320px, 58vw" width="600" height="1065" loading="lazy" data-i18n-attr="alt:alt_jp" alt="Poster of a trip to Japan"></button>
+          <button type="button" class="card" data-at="1"><img data-shot="c-us" data-w="320,600" sizes="(min-width:960px) 320px, 58vw" width="600" height="1065" loading="lazy" data-i18n-attr="alt:alt_us" alt="Poster of a trip to the American West"></button>
+          <button type="button" class="card" data-at="2"><img data-shot="c-pt" data-w="320,600" sizes="(min-width:960px) 320px, 58vw" width="600" height="1065" loading="lazy" data-i18n-attr="alt:alt_pt" alt="Poster of a trip to Portugal"></button>
+          <noscript><img src="assets/app/en-c-jp-600.avif" width="600" height="1065" loading="lazy" alt="Poster of a trip to Japan" style="width:var(--cw);height:auto;margin:16px auto;border-radius:10px"></noscript>
+        </div>
+        <div class="fan" hidden>
+          <button type="button" class="card" data-at="0"><img data-shot="t-jp" data-w="320,600" sizes="(min-width:960px) 320px, 58vw" width="600" height="892" loading="lazy" data-i18n-attr="alt:alt_tjp" alt="Boarding pass of a trip to Japan"></button>
+          <button type="button" class="card" data-at="1"><img data-shot="t-us" data-w="320,600" sizes="(min-width:960px) 320px, 58vw" width="600" height="892" loading="lazy" data-i18n-attr="alt:alt_tus" alt="Boarding pass of a trip to the American West"></button>
+          <button type="button" class="card" data-at="2"><img data-shot="t-pt" data-w="320,600" sizes="(min-width:960px) 320px, 58vw" width="600" height="892" loading="lazy" data-i18n-attr="alt:alt_tpt" alt="Boarding pass of a trip to Portugal"></button>
         </div>
       </div>
     </section>
 
-    <!-- ============ Sempre con te, privacy ============ -->
-    <section class="section promise">
-      <div class="wrap promise-grid">
-        <div class="promise-item">
-          <svg class="promise-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/><path d="M9.5 8.5l2 2 3.5-3.5"/></svg>
-          <h3 data-i18n="pr1_t">Your photos stay on your phone</h3>
-          <p data-i18n="pr1_d">Dotted only reads where and when they were taken, and your Timeline file never leaves the phone. Only the places it finds are kept.</p>
-        </div>
-        <div class="promise-item">
-          <svg class="promise-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="17" height="7" rx="2"/></svg>
-          <h3 data-i18n="pr2_t">Always with you</h3>
-          <p data-i18n="pr2_d">Your passport and the trip you pick in Home Screen widgets, with your places safe in your account and on all your devices.</p>
-        </div>
-        <div class="promise-item">
-          <svg class="promise-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5S14.5 17.9 12 20.5c-2.5-2.6-3.6-5.4-3.6-8.5S9.5 6.1 12 3.5Z"/></svg>
-          <h3 data-i18n="pr3_t">Every corner of the map</h3>
-          <p data-i18n="pr3_d">Countries, regions, capitals, UNESCO sites, parks and peaks: the map knows them, and so does your passport.</p>
-        </div>
+    <!-- ============ Che cosa resta tuo ============ -->
+    <section class="band facts">
+      <div class="wrap grid">
+        <ul class="copy">
+          <li><h3 data-i18n="pr1_t">Your photos stay on your phone</h3><p data-i18n="pr1_d">Dotted only reads where and when they were taken, and your Timeline file never leaves the phone. Only the places it finds are kept.</p></li>
+          <li><h3 data-i18n="pr2_t">Always with you</h3><p data-i18n="pr2_d">Your passport and the trip you pick in Home Screen widgets, with your places safe in your account and on all your devices.</p></li>
+          <li><h3 data-i18n="pr3_t">Every corner of the map</h3><p data-i18n="pr3_d">Countries, regions, capitals, UNESCO sites, parks and peaks: the map knows them, and so does your passport.</p></li>
+        </ul>
+        <img class="stamps" data-shot="timbri" data-w="560,1000" sizes="(min-width:960px) 520px, 90vw" width="1000" height="685" loading="lazy" data-i18n-attr="alt:alt_stamps" alt="Stamps in the app: countries and continents of a trip around the world">
+        <noscript><img src="assets/app/en-timbri-1000.avif" width="1000" height="685" loading="lazy" alt="Stamps in the app: countries and continents of a trip around the world"></noscript>
       </div>
     </section>
 
     <!-- ============ Chiusura ============ -->
-    <section class="closing" id="scarica">
-      <div class="closing-globe" data-closing-globe aria-hidden="true"></div>
-      <div class="wrap closing-inner">
-        <img class="closing-icon" src="assets/app-icon.png" width="88" height="88" alt="">
-        <h2 class="display closing-title" data-i18n="cl_title">How much of the world have you seen?</h2>
-        <p class="closing-sub" data-closing-sub data-i18n="cl_sub">Open Dotted and watch your map fill up.</p>
-        <div class="stores stores--light" data-stores></div>
+    <section class="band closing" id="scarica">
+      <svg class="route" viewBox="0 0 1600 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="--rb:60px"><use href="#strada"/></svg>
+      <div class="wrap">
+        <div class="copy">
+          <h2 data-i18n="cl_title">How much of the world have you&nbsp;seen?</h2>
+          <div class="stores">
+            <a class="store" href="https://apps.apple.com/app/id6822489474"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mela"/></svg><span><small data-i18n="store_ios_top">Download on the</small><b>App Store</b></span></a>
+            <a class="store store--play" href="https://play.google.com/store/apps/details?id=com.tanabytes.dotted"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#play"/></svg><span><small data-i18n="store_play_top">Get it on</small><b>Google Play</b></span></a>
+          </div>
+          <p class="note" data-i18n="hero_note" style="color:var(--light)">For iPhone, iPad and Android.</p>
+        </div>
+        <div class="dome"><img data-shot="globo-intero" data-w="760,1200" sizes="(min-width:940px) 860px, 92vw" width="1200" height="1200" loading="lazy" alt=""><noscript><img src="assets/app/en-globo-intero-760.avif" width="760" height="760" loading="lazy" alt=""></noscript></div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="wrap footer-inner">
-      <span class="logo logo--sm"><span class="logo-dot" aria-hidden="true"></span>dotted</span>
-      <span class="footer-by" data-i18n="footer_by">An app by <a href="../">Tanabytes</a></span>
-      <span class="footer-links">
+    <div class="wrap">
+      <a class="logo" href="#top" aria-label="Dotted"><i aria-hidden="true"></i>dotted</a>
+      <span data-i18n="footer_by">An app by <a href="../">Tanabytes</a></span>
+      <nav aria-label="Dotted">
         <a href="mailto:appdotted@gmail.com" data-i18n="contact">Contact</a>
-        <a href="privacy.html" data-i18n="privacy">Privacy policy</a>
-        <a href="terms.html" data-i18n="terms">Terms of use</a>
-      </span>
+        <a href="privacy" data-i18n="privacy">Privacy policy</a>
+        <a href="terms" data-i18n="terms">Terms of use</a>
+        <a href="delete-account" data-i18n="delete_account">Delete your account</a>
+      </nav>
     </div>
   </footer>
 
-  <script src="assets/strings.js"></script>
-  <script src="../lang/i18n.js"></script>
+  <!-- Testi: l'inglese è quello scritto nella pagina, qui c'è solo l'italiano.
+       Le promesse sul prodotto vengono dalle schede degli store e dall'informativa: verificarle lì prima di
+       aggiungerne una. Stesso contratto di ../lang/i18n.js (data-i18n, data-i18n-attr, data-lang-set, dotted_lang),
+       ma qui dentro perché la traduzione sia pronta prima del primo disegno. -->
+  <script>
+    (function (d) {
+      var h = d.documentElement, text = d.querySelectorAll('[data-i18n]'), attr = d.querySelectorAll('[data-i18n-attr]');
+      var T = { en: { page_title: d.title }, it: {
+        page_title: 'Dotted – Il tuo mondo, un puntino alla volta',
+        skip: 'Vai al contenuto', nav_label: 'Sezioni', lang_label: 'Lingua',
+        nav_passport: 'Passaporto', nav_sources: 'Come funziona', nav_trips: 'Viaggi', nav_friends: 'Amici', nav_cta: 'Scarica',
+        hero_title: 'I tuoi viaggi,<br>un solo globo.',
+        hero_lead: 'Dotted trasforma le tue foto e i dati di Google Maps in una mappa dei luoghi visitati e un passaporto pieno di timbri.',
+        hero_note: 'Per iPhone, iPad e Android.',
+        store_ios_top: 'Scarica su', store_play_top: 'Disponibile su',
+        alt_globe: 'Il globo di Dotted: i paesi visitati in arancione e un puntino su ogni posto',
+        alt_home: 'La pagina del passaporto nell’app, con paesi e timbri',
+        pp_title: 'Un passaporto<br>che si timbra<br>da sé.', pp_lead: 'Ogni paese, ogni data, pagina dopo pagina. Sfoglialo.',
+        pp_open: 'Apri il passaporto', prev: 'Pagina precedente', next: 'Pagina successiva', alt_cover: 'La copertina del passaporto di Dotted',
+        src_title: 'Anni di viaggi in pochi tocchi.',
+        src3_t: 'Le tue foto', src3_d: 'Dotted ritrova i viaggi da dove e quando le hai scattate. Le foto restano sul telefono.',
+        src2_t: 'Le liste di Google Maps', src2_d: 'Incolla il link di una lista salvata e diventa un viaggio.',
+        src1_t: 'La cronologia di Google Maps', src1_d: 'Importa il file e ritrova i luoghi visitati negli anni.',
+        alt_film: 'Le foto volano sul globo, i paesi si accendono e il passaporto li conta', again: 'Rivedi',
+        trip_title: 'Rivivilo, giorno per giorno.', trip_title_plain: 'Giorno del viaggio',
+        trip_lead: 'Ogni tappa in ordine, e la mappa ti segue. Scegli un giorno di questo giro dell’Islanda.',
+        trip_all: 'Viaggio', trip_d2: 'Giorno 2', trip_d3: 'Giorno 3',
+        alt_ice: 'Il viaggio nell’app: mappa dell’Islanda, paesi, regioni e posti',
+        alt_d2: 'Giorno 2: Þingvellir, Geysir e Gullfoss, con la mappa su quelle tappe',
+        alt_d3: 'Giorno 3: Seljalandsfoss, Skógafoss e Reynisfjara, con la mappa su quelle tappe',
+        fr_title: 'Anche il mondo dei tuoi amici.',
+        fr_lead: 'Invita gli amici con un link. Ognuno può aggiungere tappe al viaggio e raccogliere timbri nel proprio passaporto.',
+        fr_1: 'Ritrovate i posti visti insieme.', fr_2: 'Solo tu puoi vedere le tue foto.',
+        fr_3: 'Gli amici vedono posizioni approssimative, senza nomi dei luoghi o date.',
+        fr_all: 'I tuoi amici', fr_leo: 'La mappa di Leo',
+        alt_friends: 'La pagina degli amici nell’app: viaggi e posti in comune', alt_friend: 'La mappa di un amico nell’app, con i viaggi fatti insieme',
+        sh_title: 'Un poster per ogni viaggio.', sh_lead: 'Poster, carte d’imbarco e storie, da condividere.', sh_label: 'Formato',
+        sh_poster: 'Poster', sh_ticket: 'Carta d’imbarco',
+        alt_jp: 'Poster di un viaggio in Giappone', alt_us: 'Poster di un viaggio nell’Ovest americano', alt_pt: 'Poster di un viaggio in Portogallo',
+        alt_tjp: 'Carta d’imbarco di un viaggio in Giappone', alt_tus: 'Carta d’imbarco di un viaggio nell’Ovest americano', alt_tpt: 'Carta d’imbarco di un viaggio in Portogallo',
+        pr1_t: 'Le foto restano sul telefono', pr1_d: 'Dotted legge solo dove e quando sono state scattate, e il file degli spostamenti non lascia il telefono. Restano solo i posti che trova.',
+        pr2_t: 'Sempre con te', pr2_d: 'Il passaporto e il viaggio che scegli nei widget della schermata Home, con i tuoi posti al sicuro nel tuo account e su tutti i tuoi dispositivi.',
+        pr3_t: 'Ogni angolo della mappa', pr3_d: 'Paesi, regioni, capitali, siti UNESCO, parchi e vette: la mappa li conosce, e il tuo passaporto pure.',
+        alt_stamps: 'Timbri nell’app: paesi e continenti di un giro del mondo',
+        cl_title: 'Quanto mondo hai già&nbsp;visto?',
+        footer_by: 'Un’app di <a href="../">Tanabytes</a>', contact: 'Contatti', privacy: 'Privacy', terms: 'Termini d’uso', delete_account: 'Elimina l’account'
+      } };
+      function pairs(el, f) { el.getAttribute('data-i18n-attr').split(';').forEach(function (p) { p = p.split(':'); f(p[0], p[1]); }); }
+      text.forEach(function (el) { T.en[el.getAttribute('data-i18n')] = el.innerHTML; });
+      attr.forEach(function (el) { pairs(el, function (a, k) { T.en[k] = el.getAttribute(a); }); });
+
+      function apply(l, written) {
+        var t = T[l];
+        if (!written) {
+          h.lang = l; d.title = t.page_title;
+          text.forEach(function (el) { el.innerHTML = t[el.getAttribute('data-i18n')]; });
+          attr.forEach(function (el) { pairs(el, function (a, k) { el.setAttribute(a, t[k]); }); });
+        }
+        d.querySelectorAll('[data-lang-set]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang-set') === l); });
+        h.classList.remove('wait');
+      }
+      apply(h.lang, h.lang === 'en');
+      var os = dotted.os, smart = d.querySelector('[data-smart-store]');
+      if (os) smart.href = d.querySelector(os === 'and' ? '.store--play' : '.store').href;
+      d.querySelectorAll('img[data-shot][loading]').forEach(dotted.img);
+      d.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-lang-set]'); if (!b) return;
+        var l = b.getAttribute('data-lang-set');
+        try { localStorage.setItem('dotted_lang', l); } catch (x) {}
+        if (l === h.lang) return;
+        apply(l);
+        d.querySelectorAll('img[data-shot][src]').forEach(dotted.img);
+        d.dispatchEvent(new CustomEvent('langchange', { detail: l }));
+      });
+    })(document);
+  </script>
+  <script src="assets/landing.js" defer></script>
   <script src="assets/web-analytics.js" defer></script>
-  <script src="assets/data/world.js" defer></script>
-  <script src="assets/dotted.js" defer></script>
 </body>
 </html>

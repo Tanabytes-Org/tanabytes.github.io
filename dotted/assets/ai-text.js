@@ -1,0 +1,45 @@
+/* Testi della guida agli assistenti AI, in italiano e inglese. */
+window.TB_I18N = {
+  "en": {
+    "ai_title": "Plan trips with your AI assistant",
+    "ai_date": "Last updated: January 1, 2027",
+    "ai_1_t": "What it does",
+    "ai_1_d": "Connect Dotted to Claude, or to another assistant that supports remote MCP servers, and ask in your own words. The assistant reads your trips, looks up places and, if you allow it, creates and changes them. The result appears in the app within about a minute.",
+    "ai_2_t": "What you need",
+    "ai_2_d": "<ul><li>A Dotted account, with the trips synced from your phone.</li><li>An assistant that accepts custom connectors.</li></ul>You can sign in with Google or with your email and password. Sign in with Apple is not available here yet.",
+    "ai_3_t": "Connect Claude",
+    "ai_3_d": "<ol><li>In Claude, open <strong>Settings</strong>, then <strong>Connectors</strong>, and add a custom connector.</li><li>Enter <strong>Dotted</strong> as the name and this address:<br><code>https://mcp.tanabytes.it/mcp</code></li><li>Select <strong>Connect</strong> and sign in to Dotted.</li><li>Choose whether Claude can also create and change trips. If you clear that box, it can only read them.</li></ol>In other assistants, use the same address where they ask for a remote MCP server.",
+    "ai_4_t": "Things to ask",
+    "ai_4_d": "<ul><li>“Which trips do I have coming up in Dotted?”</li><li>“Create a three-day trip to Lisbon in May, with the main sights split by area.”</li><li>“Look at my trip to Japan and tell me which days are too full.”</li><li>“Move the museum to Sunday and add a note to book tickets.”</li></ul>",
+    "ai_5_t": "What it cannot do",
+    "ai_5_d": "<ul><li>It cannot see your photos, email or password.</li><li>It cannot delete trips or your account, or invite friends.</li><li>Dotted’s catalog covers cities and sights. For restaurants and hotels the assistant may suggest the position itself: check it on the map.</li></ul>In a <strong>shared trip</strong>, changes reach everyone on the trip.",
+    "ai_6_t": "Disconnect",
+    "ai_6_d": "Remove Dotted from the connectors in your assistant’s settings. To change what it is allowed to do, disconnect it and connect it again. After 60 days at most you will be asked to sign in again.",
+    "ai_7_t": "If something does not work",
+    "ai_7_d": "<ul><li><strong>The change does not show up:</strong> open Dotted with an internet connection and wait a minute.</li><li><strong>The assistant no longer sees Dotted:</strong> disconnect it and connect it again.</li><li><strong>You forgot your password:</strong> reset it in the Dotted app.</li></ul>For anything else write to <a href=\"mailto:appdotted@gmail.com\">appdotted@gmail.com</a>. How we handle your data is in the <a href=\"privacy\">Privacy Policy</a>.",
+    "page_title": "Dotted – AI assistants",
+    "footer_by": "An app by <a href=\"../\">Tanabytes</a>",
+    "contact": "Contact"
+  },
+  "it": {
+    "ai_title": "Organizza i viaggi con il tuo assistente AI",
+    "ai_date": "Ultimo aggiornamento: 1 gennaio 2027",
+    "ai_1_t": "A che cosa serve",
+    "ai_1_d": "Collega Dotted a Claude, o a un altro assistente che accetta server MCP remoti, e chiedi con parole tue. L’assistente legge i tuoi viaggi, cerca i posti e, se glielo permetti, crea viaggi e li modifica. Il risultato compare nell’app entro circa un minuto.",
+    "ai_2_t": "Che cosa ti serve",
+    "ai_2_d": "<ul><li>Un account Dotted, con i viaggi sincronizzati dal telefono.</li><li>Un assistente che accetta connettori personalizzati.</li></ul>Puoi accedere con Google o con email e password. L’accesso con Apple qui non è ancora disponibile.",
+    "ai_3_t": "Collega Claude",
+    "ai_3_d": "<ol><li>In Claude apri <strong>Impostazioni</strong>, poi <strong>Connettori</strong>, e aggiungi un connettore personalizzato.</li><li>Scrivi <strong>Dotted</strong> come nome e questo indirizzo:<br><code>https://mcp.tanabytes.it/mcp</code></li><li>Premi <strong>Connetti</strong> e accedi a Dotted.</li><li>Scegli se Claude può anche creare e modificare i viaggi. Se togli la spunta, può soltanto leggerli.</li></ol>Negli altri assistenti usa lo stesso indirizzo dove chiedono un server MCP remoto.",
+    "ai_4_t": "Che cosa puoi chiedere",
+    "ai_4_d": "<ul><li>«Quali viaggi ho in programma su Dotted?»</li><li>«Crea un viaggio di tre giorni a Lisbona a maggio, con i posti principali divisi per zona.»</li><li>«Guarda il mio viaggio in Giappone e dimmi quali giorni sono troppo pieni.»</li><li>«Sposta il museo a domenica e aggiungi una nota per prenotare i biglietti.»</li></ul>",
+    "ai_5_t": "Che cosa non può fare",
+    "ai_5_d": "<ul><li>Non vede foto, email o password.</li><li>Non può eliminare viaggi o l’account, né invitare amici.</li><li>Il catalogo di Dotted copre città e attrazioni. Per ristoranti e alberghi la posizione può suggerirla l’assistente: controllala sulla mappa.</li></ul>In un <strong>viaggio condiviso</strong> le modifiche arrivano a tutti.",
+    "ai_6_t": "Scollegare Dotted",
+    "ai_6_d": "Rimuovi Dotted dai connettori nelle impostazioni dell’assistente. Per cambiare ciò che può fare, scollegalo e collegalo di nuovo. Dopo al massimo 60 giorni ti verrà chiesto di accedere ancora.",
+    "ai_7_t": "Se qualcosa non funziona",
+    "ai_7_d": "<ul><li><strong>La modifica non compare:</strong> apri Dotted con la connessione attiva e aspetta un minuto.</li><li><strong>L’assistente non vede più Dotted:</strong> scollegalo e collegalo di nuovo.</li><li><strong>Hai dimenticato la password:</strong> reimpostala dall’app Dotted.</li></ul>Per tutto il resto scrivi a <a href=\"mailto:appdotted@gmail.com\">appdotted@gmail.com</a>. Come trattiamo i dati è spiegato nell’<a href=\"privacy\">informativa sulla privacy</a>.",
+    "page_title": "Dotted – Assistenti AI",
+    "footer_by": "Un’app di <a href=\"../\">Tanabytes</a>",
+    "contact": "Contatti"
+  }
+};

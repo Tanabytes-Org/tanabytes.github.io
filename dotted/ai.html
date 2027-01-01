@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-lang-key="dotted_lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dotted – AI assistants</title>
+  <link rel="canonical" href="https://tanabytes.it/dotted/ai">
+  <meta name="theme-color" content="#C04A26">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/caprasimo-regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/figtree-medium.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/legal.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="logo" href="./" aria-label="Dotted"><span class="logo-dot" aria-hidden="true"></span>dotted</a>
+      <div class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang-set="it">IT</button>
+        <button type="button" data-lang-set="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="doc">
+    <div class="wrap">
+      <a class="back" href="./" aria-label="Dotted"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+      <h1 data-i18n="ai_title">Plan trips with your AI assistant</h1>
+      <span class="kicker" data-i18n="ai_date">Last updated: January 1, 2027</span>
+
+      <div class="sheet">
+        <section class="block"><h2 data-i18n="ai_1_t">What it does</h2><div class="txt" data-i18n="ai_1_d">Connect Dotted to Claude, or to another assistant that supports remote MCP servers, and ask in your own words. The assistant reads your trips, looks up places and, if you allow it, creates and changes them. The result appears in the app within about a minute.</div></section>
+        <section class="block"><h2 data-i18n="ai_2_t">What you need</h2><div class="txt" data-i18n="ai_2_d"><ul><li>A Dotted account, with the trips synced from your phone.</li><li>An assistant that accepts custom connectors.</li></ul>You can sign in with Google or with your email and password. Sign in with Apple is not available here yet.</div></section>
+        <section class="block"><h2 data-i18n="ai_3_t">Connect Claude</h2><div class="txt" data-i18n="ai_3_d"><ol><li>In Claude, open <strong>Settings</strong>, then <strong>Connectors</strong>, and add a custom connector.</li><li>Enter <strong>Dotted</strong> as the name and this address:<br><code>https://mcp.tanabytes.it/mcp</code></li><li>Select <strong>Connect</strong> and sign in to Dotted.</li><li>Choose whether Claude can also create and change trips. If you clear that box, it can only read them.</li></ol>In other assistants, use the same address where they ask for a remote MCP server.</div></section>
+        <section class="block"><h2 data-i18n="ai_4_t">Things to ask</h2><div class="txt" data-i18n="ai_4_d"><ul><li>“Which trips do I have coming up in Dotted?”</li><li>“Create a three-day trip to Lisbon in May, with the main sights split by area.”</li><li>“Look at my trip to Japan and tell me which days are too full.”</li><li>“Move the museum to Sunday and add a note to book tickets.”</li></ul></div></section>
+        <section class="block"><h2 data-i18n="ai_5_t">What it cannot do</h2><div class="txt" data-i18n="ai_5_d"><ul><li>It cannot see your photos, email or password.</li><li>It cannot delete trips or your account, or invite friends.</li><li>Dotted’s catalog covers cities and sights. For restaurants and hotels the assistant may suggest the position itself: check it on the map.</li></ul>In a <strong>shared trip</strong>, changes reach everyone on the trip.</div></section>
+        <section class="block"><h2 data-i18n="ai_6_t">Disconnect</h2><div class="txt" data-i18n="ai_6_d">Remove Dotted from the connectors in your assistant’s settings. To change what it is allowed to do, disconnect it and connect it again. After 60 days at most you will be asked to sign in again.</div></section>
+        <section class="block"><h2 data-i18n="ai_7_t">If something does not work</h2><div class="txt" data-i18n="ai_7_d"><ul><li><strong>The change does not show up:</strong> open Dotted with an internet connection and wait a minute.</li><li><strong>The assistant no longer sees Dotted:</strong> disconnect it and connect it again.</li><li><strong>You forgot your password:</strong> reset it in the Dotted app.</li></ul>For anything else write to <a href="mailto:appdotted@gmail.com">appdotted@gmail.com</a>. How we handle your data is in the <a href="privacy">Privacy Policy</a>.</div></section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p class="footer-by" data-i18n="footer_by">An app by <a href="../">Tanabytes</a></p>
+      <nav class="footer-links">
+        <a href="./">Dotted</a>
+        <a href="mailto:appdotted@gmail.com" data-i18n="contact">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/ai-text.js"></script>
+  <script src="../lang/i18n.js"></script>
+</body>
+</html>

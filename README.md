@@ -26,7 +26,7 @@ From your photos or a Google Maps list to a map with a dot for every place, read
 
 - `index.html` + `images/` – studio home page
 - `daygood/` – Daygood landing page and `privacy.html` (linked from the store listing)
-- `dotted/` – Dotted landing page (screens from the app in `assets/app/`), privacy, terms, account deletion and invite pages
+- `dotted/` – Dotted landing page (screens from the app in `assets/app/`), privacy, terms, account deletion, AI assistant guide and invite pages
 - `lang/i18n.js` – tiny Italian/English switcher shared by the landing pages
 - `home/` – redirect kept for old links
 
